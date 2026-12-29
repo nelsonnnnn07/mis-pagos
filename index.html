@@ -50,11 +50,32 @@ nav button.on{color:#ff453a;background:rgba(232,20,12,.16)}nav .gota{display:non
 @keyframes gota{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}
 section{animation:entra .14s ease-out}@keyframes entra{from{opacity:.7;transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#login{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 36px) 22px calc(env(safe-area-inset-bottom) + 30px);text-align:center}
+#login form{text-align:left}#login img{width:84px;height:84px;border-radius:21px}#login h2{margin:14px 0 18px;font-size:26px}
+#login button{width:100%;margin-top:8px}#login .link{background:none;border:0;color:var(--mute);font-size:14px}
+.check{display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px}.check input{width:20px;height:20px;margin:0;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<header><div class="wrap"><img class="logo" src="icono.png" alt="" onerror="this.hidden=true"><div><span id="fecha"></span><h1>Control de mi plata</h1><div id="who">Modo sin cuenta</div></div></div></header>
-<main>
+<div id="login">
+ <img src="icono.png" alt="" onerror="this.hidden=true"><h2 id="ltit">Inicia sesión</h2>
+ <form class="card" id="lf">
+  <label>Usuario<input id="lu" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" autocorrect="off"></label>
+  <div id="extra" hidden>
+   <label>Fecha de nacimiento<input id="lnac" type="date"></label>
+   <label id="lpaisw">País<input id="lpais" maxlength="40" autocomplete="country-name"></label>
+   <label id="lciuw">Ciudad<input id="lciu" maxlength="40" autocomplete="address-level2"></label>
+  </div>
+  <label><span id="lplab">Contraseña</span><input id="lp" type="password" required minlength="6" autocomplete="current-password"></label>
+  <label class="check"><input type="checkbox" id="lrec" checked>Recordarme</label>
+  <button class="pri" id="lgo">Entrar</button>
+  <button type="button" id="lalt">Crear cuenta nueva</button>
+  <button type="button" class="link" id="lolv">Olvidé mi contraseña</button>
+ </form>
+ <small>Tu cuenta y tus datos se guardan solo en este teléfono.</small>
+</div>
+<header hidden><div class="wrap"><img class="logo" src="icono.png" alt="" onerror="this.hidden=true"><div><span id="fecha"></span><h1>Control de mi plata</h1><div id="who">Modo sin cuenta</div></div></div></header>
+<main hidden>
 <section id="inicio">
  <div class="hero"><small>Falta por pagar en los próximos 30 días</small><div class="big" id="falta"></div><div class="bar"><i id="avance"></i></div><small id="avtxt"></small></div>
  <div class="grid"><div><small>Atrasado</small><b id="kA" class="Atrasado"></b></div><div><small>Pagado este mes</small><b id="kP" class="Aldia"></b></div><div><small>Deuda a plazos</small><b id="kD"></b></div></div>
@@ -94,25 +115,19 @@ section{animation:entra .14s ease-out}@keyframes entra{from{opacity:.7;transform
 </section>
 <section id="cuenta" hidden>
  <h2>Mi cuenta</h2>
- <div class="card" id="nocfg">La cuenta con contraseña aún no está activada. Por ahora tus datos se guardan solo en este teléfono.</div>
- <form class="card" id="auth" hidden>
-  <label>Correo<input id="mail" type="email" autocomplete="username" required></label>
-  <label>Contraseña (mínimo 6)<input id="pass" type="password" minlength="6" autocomplete="current-password" required></label>
-  <div class="acts"><button class="pri">Entrar</button><button type="button" id="crear">Crear cuenta</button><button type="button" id="olvide">Olvidé mi contraseña</button></div>
- </form>
- <div class="card" id="sesion" hidden><span id="smail"></span><div class="acts"><button id="salir">Cerrar sesión</button></div></div>
+ <div class="card"><b id="pnom"></b><br><small id="pdat"></small><div class="acts"><button type="button" id="salir">Cerrar sesión</button></div></div>
  <h2>Respaldo</h2>
  <div class="card">Guarda una copia de tus datos o recupérala.<div class="acts"><button id="exp">Descargar copia</button></div><label>Restaurar copia<input id="imp" type="file" accept=".json,application/json"></label></div>
  <div class="card"><button id="borrar">Borrar todos mis datos</button></div>
 </section>
 </main>
-<nav></nav>
+<nav hidden></nav>
 <div id="toast" role="status" hidden></div>
-<script src="config.js"></script>
 <script>
-const $=id=>document.getElementById(id),KEY="mispagos2";
+const $=id=>document.getElementById(id),BASE="mispagos2";
+let KEY=BASE;
 const vacio=()=>({pagos:[],historial:[],q:null});
-let S=vacio(),remote=null,edit=null,arm=null,tt;
+let S=vacio(),edit=null,arm=null,tt;
 const L=n=>"L "+Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const hoy=()=>iso(new Date()),date=s=>new Date(s+"T12:00");
@@ -123,14 +138,14 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.te
 function btn(text,fn,cls){const b=el("button",text,cls);b.type="button";b.onclick=fn;return b}
 function loadLocal(){
  try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return d;
-  const old=JSON.parse(localStorage.getItem("pagos"));
+  const old=KEY===BASE&&JSON.parse(localStorage.getItem("pagos"));
   if(old)return{pagos:old.filter(x=>x.nombre).map(x=>({id:x.id,nombre:x.nombre,monto:x.monto,prio:x.prio||2,vence:x.vence||"",dia:x.dia||0,freq:"mes",total:0,hechas:0})),historial:[],q:null};
  }catch(e){}
  return vacio();
 }
 async function save(){
  render();
- try{if(remote)await remote(S);else localStorage.setItem(KEY,JSON.stringify(S))}
+ try{localStorage.setItem(KEY,JSON.stringify(S))}
  catch(e){toast("No se pudo guardar. Revisa tu conexión o sal del modo privado.")}
 }
 const fin=x=>(x.total>0&&x.hechas>=x.total)||x.fin;
@@ -272,9 +287,8 @@ document.addEventListener("pointerdown",e=>{
 const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',pagos:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',historial:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',resumen:'<path d="M5 20v-8M12 20V4M19 20v-11"/>',cuenta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
-S=loadLocal();fill();render();
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-29.2";
+const VERSION="2026-12-29.3";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
@@ -284,34 +298,63 @@ async function actualizar(){
  }catch(e){}
 }
 actualizar();document.addEventListener("visibilitychange",()=>{if(!document.hidden)actualizar()});
-/* Cuenta con contraseña (se activa al llenar config.js) */
-(async()=>{
- if(!window.FIREBASE)return;
+/* Cuentas guardadas en este teléfono. La contraseña se guarda cifrada (PBKDF2). */
+const USERS="mp_users",SES="mp_ses";
+let modo="entrar";
+const leer=()=>{try{return JSON.parse(localStorage.getItem(USERS))||{}}catch(e){return{}}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function hash(pass,salt){
+ const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveBits"]);
+ return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:150000},k,256));
+}
+function entrar(id){
+ const u=leer()[id];if(!u)return false;
+ KEY=BASE+":"+id;S=loadLocal();
+ $("login").hidden=true;for(const t of ["header","main","nav"])document.querySelector(t).hidden=false;
+ $("who").textContent="Hola, "+u.nombre;$("pnom").textContent=u.nombre;
+ const edad=Math.floor((Date.now()-date(u.nac))/31557600000);
+ $("pdat").textContent=[edad+" años",u.ciudad,u.pais].filter(Boolean).join(" · ");
+ fill();render();return true;
+}
+function ver(m){
+ modo=m;const nuevo=m==="crear",olv=m==="olvide";
+ $("ltit").textContent=nuevo?"Crea tu cuenta":olv?"Cambia tu contraseña":"Inicia sesión";
+ $("extra").hidden=m==="entrar";$("lpaisw").hidden=$("lciuw").hidden=!nuevo;
+ $("lnac").required=nuevo||olv;$("lpais").required=$("lciu").required=nuevo;
+ $("lplab").textContent=olv?"Contraseña nueva":"Contraseña";
+ $("lgo").textContent=nuevo?"Crear cuenta":olv?"Guardar y entrar":"Entrar";
+ $("lalt").textContent=m==="entrar"?"Crear cuenta nueva":"Ya tengo cuenta";$("lolv").hidden=m!=="entrar";
+}
+$("lalt").onclick=()=>ver(modo==="entrar"?"crear":"entrar");
+$("lolv").onclick=()=>ver("olvide");
+$("lf").onsubmit=async e=>{
+ e.preventDefault();$("lgo").disabled=true;
  try{
-  const base="https://www.gstatic.com/firebasejs/10.14.1/firebase-";
-  const [A,B,F]=await Promise.all(["app","auth","firestore"].map(n=>import(base+n+".js")));
-  const app=A.initializeApp(window.FIREBASE),auth=B.getAuth(app),db=F.getFirestore(app);
-  let stop=null;
-  const msg=e=>toast({"auth/email-already-in-use":"Ese correo ya tiene cuenta.","auth/invalid-credential":"Correo o contraseña incorrectos.","auth/weak-password":"Usa al menos 6 caracteres."}[e.code]||"No se pudo. Revisa los datos y tu conexión.");
-  $("nocfg").hidden=true;$("auth").hidden=false;
-  $("auth").onsubmit=e=>{e.preventDefault();B.signInWithEmailAndPassword(auth,$("mail").value,$("pass").value).catch(msg)};
-  $("crear").onclick=()=>{if($("auth").reportValidity())B.createUserWithEmailAndPassword(auth,$("mail").value,$("pass").value).catch(msg)};
-  $("olvide").onclick=()=>{if($("mail").reportValidity())B.sendPasswordResetEmail(auth,$("mail").value).then(()=>toast("Revisa tu correo.")).catch(msg)};
-  $("salir").onclick=()=>B.signOut(auth);
-  B.onAuthStateChanged(auth,u=>{
-   if(stop){stop();stop=null}
-   $("auth").hidden=!!u;$("sesion").hidden=!u;$("auth").reset();
-   $("who").textContent=u?u.email:"Modo sin cuenta";$("smail").textContent=u?"Sesión abierta: "+u.email:"";
-   if(!u){remote=null;S=loadLocal();fill();render();return}
-   const ref=F.doc(db,"users",u.uid);remote=async()=>{throw 0};S=vacio();fill();render();
-   stop=F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-    if(snap.exists()){S=snap.data();remote=d=>F.setDoc(ref,d);fill();render()}
-    else if(!snap.metadata.fromCache){S=loadLocal();remote=d=>F.setDoc(ref,d);fill();
-     F.setDoc(ref,S).then(()=>{localStorage.removeItem(KEY);localStorage.removeItem("pagos")}).catch(msg);render()}
-   },msg);
-  });
- }catch(e){toast("No se pudo conectar con la cuenta.")}
-})();
+  const nombre=$("lu").value.trim(),id=nombre.toLowerCase(),pass=$("lp").value,all=leer(),u=Object.hasOwn(all,id)?all[id]:null;
+  if(modo==="entrar"){
+   if(!u||u.hash!==await hash(pass,u.salt)){toast("Usuario o contraseña incorrectos.");return}
+  }else{
+   if(modo==="crear"&&u){toast("Ese usuario ya existe.");return}
+   if(modo==="olvide"&&(!u||u.nac!==$("lnac").value)){toast("El usuario y la fecha de nacimiento no coinciden.");return}
+   if($("lnac").value>=hoy()){toast("Revisa tu fecha de nacimiento.");return}
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+   const primero=!Object.keys(all).length;
+   all[id]={...(u||{nombre,nac:$("lnac").value,pais:$("lpais").value.trim(),ciudad:$("lciu").value.trim()}),salt,hash:await hash(pass,salt)};
+   /* la primera cuenta hereda los pagos que ya estaban guardados */
+   if(modo==="crear"&&primero){KEY=BASE;localStorage.setItem(BASE+":"+id,JSON.stringify(loadLocal()));localStorage.removeItem(BASE);localStorage.removeItem("pagos")}
+   localStorage.setItem(USERS,JSON.stringify(all));
+  }
+  localStorage.removeItem(SES);sessionStorage.removeItem(SES);
+  ($("lrec").checked?localStorage:sessionStorage).setItem(SES,id);
+  $("lf").reset();ver("entrar");entrar(id);
+ }catch(x){toast("No se pudo. Sal del modo privado e intenta otra vez.")}
+ finally{$("lgo").disabled=false}
+};
+$("salir").onclick=()=>{try{localStorage.removeItem(SES);sessionStorage.removeItem(SES)}catch(e){}location.reload()};
+try{
+ const id=localStorage.getItem(SES)||sessionStorage.getItem(SES);
+ if(!(id&&entrar(id)))ver(Object.keys(leer()).length?"entrar":"crear");
+}catch(e){ver("crear")}
 </script>
 </body>
 </html>
