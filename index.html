@@ -30,7 +30,7 @@ button,input,select{font:inherit;font-size:16px;color:var(--txt);border-radius:1
 input,select{width:100%;margin-top:4px}button{cursor:pointer}.pri{background:var(--red);border-color:var(--red);font-weight:700}
 label{display:block;margin-bottom:10px;font-size:13px;color:var(--mute)}:focus-visible{outline:2px solid #fff;outline-offset:2px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#111;border-top:2px solid var(--red);display:flex;padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
-nav button{flex:1;border:0;background:none;padding:9px 0;font:400 18px var(--t);letter-spacing:.05em;color:var(--mute)}nav button.on{background:var(--red);color:#fff}
+nav button{flex:1;min-width:0;font-size:16px!important;border:0;background:none;padding:9px 0;font:400 18px var(--t);letter-spacing:.05em;color:var(--mute)}nav button.on{background:var(--red);color:#fff}
 #toast{position:fixed;left:16px;right:16px;bottom:90px;max-width:600px;margin:auto;background:#fff;color:#000;border-radius:10px;padding:11px;font-weight:600}
 /* cristal y gota */
 body{background:radial-gradient(90% 40% at 100% 30%,#3a0503,transparent),radial-gradient(90% 40% at 0 80%,#2a0302,transparent),var(--bg);-webkit-tap-highlight-color:transparent}
@@ -63,7 +63,7 @@ button{touch-action:manipulation}nav button{transition:none}nav .gota{display:no
  </form>
 </section>
 <section id="pagos" hidden>
- <h2>Mis deudas y pagos</h2><div id="lista"></div>
+ <h2>Mis deudas y pagos</h2><div class="card">Que tu iPhone te avise un día antes de cada pago.<div class="acts"><button type="button" class="pri" id="ics">Agregar al calendario</button></div></div><div id="lista"></div>
  <h2 id="ft">Agregar pago</h2>
  <form class="card" id="form">
   <label>Nombre<input id="nombre" required maxlength="40"></label>
@@ -77,6 +77,18 @@ button{touch-action:manipulation}nav button{transition:none}nav .gota{display:no
  </form>
 </section>
 <section id="historial" hidden><h2>Aún no pagados</h2><div id="porhacer"></div><h2>Ya pagados</h2><div id="hechos"></div></section>
+<section id="resumen" hidden>
+ <h2>Me queda esta quincena</h2><div class="hero" style="margin:0"><div class="big" id="queda"></div><small id="qdet"></small></div>
+ <form class="card" id="mf" style="margin-top:9px">
+  <label>Tipo<select id="mtipo"><option value="g">Gasto</option><option value="i">Ingreso</option></select></label>
+  <label>Descripción<input id="mdesc" required maxlength="40"></label>
+  <label>Monto (L)<input id="mmonto" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+  <button class="pri">Anotar</button>
+ </form>
+ <div id="movs"></div>
+ <h2>En qué se va mi dinero</h2><div class="card" id="graf"></div>
+ <h2>Cuándo termino de pagar</h2><div id="fines"></div>
+</section>
 <section id="cuenta" hidden>
  <h2>Mi cuenta</h2>
  <div class="card" id="nocfg">La cuenta con contraseña aún no está activada. Por ahora tus datos se guardan solo en este teléfono.</div>
@@ -182,7 +194,7 @@ function render(){
  const pct=mes+falta?Math.round(mes/(mes+falta)*100):0;$("avance").style.width=pct+"%";$("avtxt").textContent="Llevas "+pct+"% cubierto";
  $("kA").textContent=L(cuotas(-1).filter(c=>c.f).reduce((n,c)=>n+c.x.monto,0));$("kP").textContent=L(mes);
  $("kD").textContent=L(S.pagos.filter(x=>x.total>0&&!fin(x)).reduce((n,x)=>n+(x.total-x.hechas)*x.monto,0));
- asesor();
+ asesor();resumen();
  const list=$("lista");list.textContent="";
  for(const x of [...S.pagos].sort((a,b)=>fin(a)-fin(b)||(a.vence||"9999").localeCompare(b.vence||"9999"))){
   const e=estado(x),c=fila(x.nombre,x.monto,fin(x)?"Completado":x.vence?"Próximo pago: "+nice(x.vence):"Sin fecha: toca Editar para ponerla");
@@ -207,6 +219,30 @@ function render(){
   if(S.historial.find(i=>i.pid===h.pid)===h){const a=el("div",null,"acts");a.append(btn("Deshacer",()=>deshacer(h)));c.append(a)}ok.append(c)});
  if(!S.historial.length)ok.append(el("div","Aquí quedará cada pago que marques.","card"));
 }
+function resumen(){
+ const h=hoy(),ini=h.slice(0,8)+(+h.slice(8)<=15?"01":"16"),mov=S.mov||[],q=mov.filter(m=>m.fecha>=ini);
+ const suma=a=>a.reduce((n,m)=>n+m.monto,0),ing=suma(q.filter(m=>m.tipo==="i")),gas=suma(q.filter(m=>m.tipo==="g")),pag=suma(S.historial.filter(p=>p.fecha>=ini));
+ $("queda").textContent=L(ing-gas-pag);$("qdet").textContent="Ingresos "+L(ing)+" · Gastos "+L(gas)+" · Pagos "+L(pag)+" desde el "+nice(ini);
+ const box=$("movs");box.textContent="";
+ for(const m of mov.slice(0,20)){const c=fila(m.desc,m.monto,(m.tipo==="i"?"Ingreso":"Gasto")+" · "+nice(m.fecha));const a=el("div",null,"acts");a.append(btn("Quitar",()=>{S.mov=S.mov.filter(i=>i!==m);save()}));c.append(a);box.append(c)}
+ const g=$("graf");g.textContent="";
+ const act=S.pagos.filter(x=>!fin(x)).map(x=>({x,v:x.freq==="quin"?x.monto*2:x.freq==="una"?0:x.monto})).filter(a=>a.v).sort((a,b)=>b.v-a.v),total=act.reduce((n,a)=>n+a.v,0);
+ if(!total)g.textContent="Agrega pagos para ver la gráfica.";
+ else{g.append(el("b","Al mes: "+L(total)));for(const a of act){const r=el("div",null,"row");r.append(el("span",a.x.nombre),el("span",L(a.v)));const bar=el("div",null,"bar"),i=el("i");i.style.width=a.v/act[0].v*100+"%";bar.append(i);g.append(r,bar)}}
+ const f=$("fines");f.textContent="";
+ for(const x of S.pagos.filter(x=>x.total>0&&!fin(x)&&x.vence)){let d=x.vence;for(let k=1;k<Math.min(x.total-x.hechas,600);k++)d=sig(d,x.freq,x.dia);f.append(fila(x.nombre,(x.total-x.hechas)*x.monto,"Faltan "+(x.total-x.hechas)+" pagos · terminas el "+nice(d)))}
+ if(!f.children.length)f.append(el("div","Aquí salen tus deudas a plazos con fecha.","card"));
+}
+$("mf").onsubmit=e=>{e.preventDefault();(S.mov=S.mov||[]).unshift({id:"m"+Date.now(),tipo:$("mtipo").value,desc:$("mdesc").value.trim(),monto:+$("mmonto").value,fecha:hoy()});$("mf").reset();save();toast("Anotado")};
+$("ics").onclick=()=>{
+ const list=cuotas(180).filter(c=>c.f&&days(c.f)>=0);
+ if(!list.length){toast("Ponle fecha a tus pagos primero.");return}
+ const ymd=s=>s.replace(/-/g,""),txt=t=>t.replace(/[\\;,]/g,"\\$&");
+ const stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,"");
+ const ev=list.map(c=>["BEGIN:VEVENT","UID:"+c.x.id+"-"+c.f+"@mispagos","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(c.f),"SUMMARY:"+txt("Pagar "+c.x.nombre+" "+L(c.x.monto)),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Pago","TRIGGER:-PT15H","END:VALARM","END:VEVENT"].join("\r\n"));
+ const a=el("a");a.href=URL.createObjectURL(new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//mispagos//ES",...ev,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"}));
+ a.download="mis-pagos.ics";document.body.append(a);a.click();a.remove();
+};
 function reset(){edit=null;$("form").reset();$("ft").textContent="Agregar pago";$("cancel").hidden=true}
 $("cancel").onclick=reset;
 $("form").onsubmit=e=>{e.preventDefault();
@@ -220,7 +256,7 @@ function fill(){$("ing").value=S.q?S.q.ing:"";$("apart").value=S.q?S.q.apart:""}
 $("exp").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="mis-pagos-copia.json";a.click()};
 $("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.pagos)||!Array.isArray(d.historial))throw 0;S=d;fill();save();toast("Copia restaurada")}catch(x){toast("Ese archivo no es una copia válida.")}e.target.value=""};
 $("borrar").onclick=()=>{if($("borrar").dataset.ok){S=vacio();fill();save();delete $("borrar").dataset.ok;$("borrar").textContent="Borrar todos mis datos";toast("Datos borrados")}else{$("borrar").dataset.ok=1;$("borrar").textContent="Toca otra vez para borrar todo"}};
-for(const [id,t] of [["inicio","Inicio"],["pagos","Pagos"],["historial","Historial"],["cuenta","Cuenta"]]){
+for(const [id,t] of [["inicio","Inicio"],["pagos","Pagos"],["historial","Historial"],["resumen","Resumen"],["cuenta","Cuenta"]]){
  const b=btn(t,()=>{if(b.classList.contains("on"))return;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav button").forEach(n=>n.classList.toggle("on",n===b));scrollTo(0,0)},id==="inicio"?"on":"");
  document.querySelector("nav").append(b);
 }
