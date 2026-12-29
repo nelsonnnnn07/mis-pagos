@@ -273,6 +273,17 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 S=loadLocal();fill();render();
+/* Actualización automática: cambia VERSION en cada publicación */
+const VERSION="2026-12-29.1";
+async function actualizar(){
+ if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ try{
+  const t=await(await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})).text();
+  const m=t.match(/const VERSION="([\w.-]+)"/);
+  if(m&&m[1]!==VERSION&&sessionStorage.getItem("v")!==m[1]){sessionStorage.setItem("v",m[1]);location.replace(location.pathname+"?v="+m[1])}
+ }catch(e){}
+}
+actualizar();document.addEventListener("visibilitychange",()=>{if(!document.hidden)actualizar()});
 /* Cuenta con contraseña (se activa al llenar config.js) */
 (async()=>{
  if(!window.FIREBASE)return;
