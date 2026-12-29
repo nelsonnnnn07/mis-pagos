@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Mis pagos</title>
-<link rel="apple-touch-icon" href="icono.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icono-180-v2.png">
 <meta name="apple-mobile-web-app-title" content="Mis pagos">
 <style>
 :root{--bg:#09090b;--card:#151518;--line:rgba(255,255,255,.08);--red:#e8140c;--txt:#f7f7f8;--mute:#98989f;--ok:#32d74b;--warn:#ffd60a;--bad:#ff6961;--grad:linear-gradient(145deg,#ff3b30,#b30500);color-scheme:dark}
@@ -274,7 +274,7 @@ document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("aft
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 S=loadLocal();fill();render();
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-29.1";
+const VERSION="2026-12-29.2";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
