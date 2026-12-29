@@ -57,6 +57,15 @@ section{animation:entra .14s ease-out}@keyframes entra{from{opacity:.7;transform
 .seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:16px;margin-bottom:10px}.seg button{flex:1;min-width:0;padding:9px 0;border:0;background:none;font-size:13px}.seg button.on{background:var(--grad)}
 .per{align-items:center}.per button{padding:2px 16px;font-size:22px;background:rgba(255,255,255,.12);position:relative;z-index:1}.per button:disabled{opacity:.3}
 .entra .row b:last-child{color:var(--ok)}.sale .row b:last-child{color:var(--bad)}
+.firma{margin:34px auto 6px;width:max-content;max-width:100%;text-align:center;font-size:11px;line-height:1.7;color:var(--mute);padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04)}.firma b{color:var(--txt);font-weight:600}
+/* cristal líquido */
+nav{isolation:isolate}nav button{position:relative;z-index:1}nav button.on{background:none;color:#fff}
+#burbuja{position:absolute;z-index:0;top:6px;bottom:6px;left:0;width:0;border-radius:22px;pointer-events:none;background:linear-gradient(180deg,rgba(255,75,65,.55),rgba(232,20,12,.28));box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -2px 6px rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 18px rgba(232,20,12,.45);transition:transform .42s cubic-bezier(.3,1.45,.5,1)}
+#burbuja::after{content:"";position:absolute;left:18%;right:18%;top:3px;height:32%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.45),transparent)}
+button:not(nav button){box-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 4px rgba(255,255,255,.07)}
+button:active{transform:scale(1.04)}nav button:active{transform:scale(1.08)}
+nav .gota{display:block}
+.gota{z-index:2;background:radial-gradient(circle,transparent 45%,rgba(255,255,255,.14) 60%,rgba(255,255,255,.5) 68%,rgba(255,120,110,.25) 71%,transparent 74%);filter:blur(.4px);animation:gota .55s cubic-bezier(.2,.7,.3,1) forwards}
 </style>
 </head>
 <body>
@@ -76,8 +85,9 @@ section{animation:entra .14s ease-out}@keyframes entra{from{opacity:.7;transform
   <button type="button" class="link" id="lolv">Olvidé mi contraseña</button>
  </form>
  <small>Tu cuenta y tus datos se guardan solo en este teléfono.</small>
+ <footer class="firma">Propiedad de <b>Nelson Mendoza</b><br>© 2026 · Todos los derechos reservados</footer>
 </div>
-<header hidden><div class="wrap"><img class="logo" src="icono.png" alt="" onerror="this.hidden=true"><div><span id="fecha"></span><h1>Control de mi plata</h1><div id="who">Modo sin cuenta</div></div></div></header>
+<header hidden><div class="wrap"><img class="logo" src="icono.png" alt="" onerror="this.hidden=true"><div><span id="fecha"></span><h1>Control de dinero</h1><div id="who">Modo sin cuenta</div></div></div></header>
 <main hidden>
 <section id="inicio">
  <div class="hero"><small>Falta por pagar en los próximos 30 días</small><div class="big" id="falta"></div><div class="bar"><i id="avance"></i></div><small id="avtxt"></small></div>
@@ -133,6 +143,7 @@ section{animation:entra .14s ease-out}@keyframes entra{from{opacity:.7;transform
  <div class="card">Guarda una copia de tus datos o recupérala.<div class="acts"><button id="exp">Descargar copia</button></div><label>Restaurar copia<input id="imp" type="file" accept=".json,application/json"></label></div>
  <div class="card"><button id="borrar">Borrar todos mis datos</button></div>
 </section>
+<footer class="firma">Propiedad de <b>Nelson Mendoza</b><br>© 2026 · Todos los derechos reservados</footer>
 </main>
 <nav hidden></nav>
 <div id="toast" role="status" hidden></div>
@@ -320,11 +331,20 @@ document.addEventListener("pointerdown",e=>{
  g.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
  b.append(g);setTimeout(()=>g.remove(),650);
 });
+const burbuja=el("i");burbuja.id="burbuja";burbuja.setAttribute("aria-hidden","true");document.querySelector("nav").prepend(burbuja);
+let previa=null;
+function mover(){
+ const b=document.querySelector("nav button.on");if(!b||!b.offsetWidth)return;
+ burbuja.style.width=b.offsetWidth+"px";burbuja.style.transform="translateX("+b.offsetLeft+"px)";
+ if(previa!==null&&previa!==b&&burbuja.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)burbuja.animate([{scale:"1 1"},{scale:"1.35 .86",offset:.35},{scale:".94 1.08",offset:.7},{scale:"1 1"}],{duration:420,easing:"ease-out"});
+ previa=b;
+}
+document.querySelector("nav").addEventListener("click",mover);addEventListener("resize",mover);
 const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',pagos:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',historial:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',resumen:'<path d="M5 20v-8M12 20V4M19 20v-11"/>',cuenta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-29.4";
+const VERSION="2026-12-29.5";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
@@ -350,7 +370,7 @@ function entrar(id){
  $("who").textContent="Hola, "+u.nombre;$("pnom").textContent=u.nombre;
  const edad=Math.floor((Date.now()-date(u.nac))/31557600000);
  $("pdat").textContent=[edad+" años",u.ciudad,u.pais].filter(Boolean).join(" · ");
- fill();render();return true;
+ fill();render();mover();return true;
 }
 function ver(m){
  modo=m;const nuevo=m==="crear",olv=m==="olvide";
