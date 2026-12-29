@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mis pagos</title>
+<link rel="apple-touch-icon" href="icono.png">
+<meta name="apple-mobile-web-app-title" content="Mis pagos">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--card:#161616;--line:#2e2e2e;--red:#e10600;--red2:#7a0300;--txt:#fff;--mute:#b9b9b9;--ok:#4ade80;--warn:#fbbf24;--bad:#ff6b66;--t:"Bebas Neue",Impact,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:linear-gradient(135deg,var(--red),var(--red2));padding:calc(env(safe-area-inset-top) + 18px) 16px 46px}
+.wrap{max-width:640px;margin:0 auto}
+h1,h2{font-family:var(--t);font-weight:400;letter-spacing:.04em;margin:0}h1{font-size:40px;line-height:1}h2{font-size:26px;margin:22px 0 10px;border-bottom:3px solid var(--red)}
+main{max-width:640px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-bottom) + 90px)}
+.hero{margin-top:-30px;background:var(--card);border:1px solid var(--red);border-radius:16px;padding:16px}
+.big{font:400 46px var(--t);line-height:1.1}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.grid div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.grid b{display:block;font:400 22px var(--t);overflow-wrap:anywhere}small,.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px}
+.row{display:flex;justify-content:space-between;gap:10px}.row>*{min-width:0;overflow-wrap:anywhere}
+.tag{display:inline-block;border:1px solid;border-radius:20px;padding:0 9px;font-size:12px;font-weight:700}.Atrasado{color:var(--bad)}.Pronto{color:var(--warn)}.Aldia,.Terminado{color:var(--ok)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,input,select{font:inherit;font-size:16px;color:var(--txt);border-radius:10px;border:1px solid var(--line);background:#0f0f0f;padding:11px 13px}
+input,select{width:100%;margin-top:4px}button{cursor:pointer}.pri{background:var(--red);border-color:var(--red);font-weight:700}
+label{display:block;margin-bottom:10px;font-size:13px;color:var(--mute)}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#111;border-top:2px solid var(--red);display:flex;padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{flex:1;border:0;background:none;padding:9px 0;font:400 18px var(--t);letter-spacing:.05em;color:var(--mute)}nav button.on{background:var(--red);color:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;max-width:600px;margin:auto;background:#fff;color:#000;border-radius:10px;padding:11px;font-weight:600}
+/* cristal y gota */
+body{background:radial-gradient(90% 40% at 100% 30%,#3a0503,transparent),radial-gradient(90% 40% at 0 80%,#2a0302,transparent),var(--bg);-webkit-tap-highlight-color:transparent}
+.card,.hero,.grid div{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35);border-radius:22px}
+.hero{border-color:rgba(255,80,75,.7)}
+button{position:relative;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);transition:transform .35s cubic-bezier(.3,2,.5,1)}
+button:active{transform:scale(.93)}
+.pri{background:linear-gradient(180deg,#ff2a24,#b80400)}
+input,select{border-radius:14px}
+nav{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:616px;margin:auto;padding:5px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(30,30,30,.55);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+nav button{box-shadow:none;border:0;background:none}nav button.on{background:linear-gradient(180deg,#ff2a24,#b80400);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.gota{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.05) 40%,rgba(255,255,255,.55) 68%,transparent 72%);animation:gota .6s ease-out forwards}
+@keyframes gota{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}
+section{animation:entra .14s ease-out}@keyframes entra{from{opacity:.7;transform:translateX(6px)}}
+button{touch-action:manipulation}nav button{transition:none}nav .gota{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Control de mi plata</h1><div id="who">Modo sin cuenta</div></div></header>
+<main>
+<section id="inicio">
+ <div class="hero"><small>Falta por pagar en los próximos 30 días</small><div class="big" id="falta"></div><div class="bar"><i id="avance"></i></div><small id="avtxt"></small></div>
+ <div class="grid"><div><small>Atrasado</small><b id="kA" class="Atrasado"></b></div><div><small>Pagado este mes</small><b id="kP" class="Aldia"></b></div><div><small>Deuda a plazos</small><b id="kD"></b></div></div>
+ <h2>Tu asesor</h2><div class="card" id="consejo"></div>
+ <form class="card" id="qf">
+  <label>Dinero que recibí (L)<input id="ing" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+  <label>Aparto para comida, transporte y otros (L)<input id="apart" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+  <button class="pri">Repartir mi dinero</button>
+ </form>
+</section>
+<section id="pagos" hidden>
+ <h2>Mis deudas y pagos</h2><div id="lista"></div>
+ <h2 id="ft">Agregar pago</h2>
+ <form class="card" id="form">
+  <label>Nombre<input id="nombre" required maxlength="40"></label>
+  <label>Monto de cada pago (L)<input id="monto" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+  <label>Próxima fecha de pago<input id="vence" type="date" required></label>
+  <label>Se repite<select id="freq"><option value="mes">Cada mes</option><option value="quin">Cada quincena</option><option value="una">Una sola vez</option></select></label>
+  <label>Si es a plazos: ¿cuántos pagos en total? (vacío si no termina)<input id="total" type="number" min="1" step="1" inputmode="numeric"></label>
+  <label>¿Cuántos de esos ya hiciste?<input id="hechas" type="number" min="0" step="1" inputmode="numeric"></label>
+  <label>Importancia<select id="prio"><option value="1">Alta</option><option value="2" selected>Media</option><option value="3">Baja</option></select></label>
+  <div class="acts"><button class="pri">Guardar</button><button type="button" id="cancel" hidden>Cancelar</button></div>
+ </form>
+</section>
+<section id="historial" hidden><h2>Aún no pagados</h2><div id="porhacer"></div><h2>Ya pagados</h2><div id="hechos"></div></section>
+<section id="cuenta" hidden>
+ <h2>Mi cuenta</h2>
+ <div class="card" id="nocfg">La cuenta con contraseña aún no está activada. Por ahora tus datos se guardan solo en este teléfono.</div>
+ <form class="card" id="auth" hidden>
+  <label>Correo<input id="mail" type="email" autocomplete="username" required></label>
+  <label>Contraseña (mínimo 6)<input id="pass" type="password" minlength="6" autocomplete="current-password" required></label>
+  <div class="acts"><button class="pri">Entrar</button><button type="button" id="crear">Crear cuenta</button><button type="button" id="olvide">Olvidé mi contraseña</button></div>
+ </form>
+ <div class="card" id="sesion" hidden><span id="smail"></span><div class="acts"><button id="salir">Cerrar sesión</button></div></div>
+ <h2>Respaldo</h2>
+ <div class="card">Guarda una copia de tus datos o recupérala.<div class="acts"><button id="exp">Descargar copia</button></div><label>Restaurar copia<input id="imp" type="file" accept=".json,application/json"></label></div>
+ <div class="card"><button id="borrar">Borrar todos mis datos</button></div>
+</section>
+</main>
+<nav></nav>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id),KEY="mispagos2";
+const vacio=()=>({pagos:[],historial:[],q:null});
+let S=vacio(),remote=null,edit=null,arm=null,tt;
+const L=n=>"L "+Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hoy=()=>iso(new Date()),date=s=>new Date(s+"T12:00");
+const nice=s=>date(s).toLocaleDateString("es-HN",{day:"numeric",month:"short",year:"numeric"});
+const days=s=>Math.round((date(s)-date(hoy()))/864e5);
+function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,3500)}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=el("button",text,cls);b.type="button";b.onclick=fn;return b}
+function loadLocal(){
+ try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return d;
+  const old=JSON.parse(localStorage.getItem("pagos"));
+  if(old)return{pagos:old.filter(x=>x.nombre).map(x=>({id:x.id,nombre:x.nombre,monto:x.monto,prio:x.prio||2,vence:x.vence||"",dia:x.dia||0,freq:"mes",total:0,hechas:0})),historial:[],q:null};
+ }catch(e){}
+ return vacio();
+}
+async function save(){
+ render();
+ try{if(remote)await remote(S);else localStorage.setItem(KEY,JSON.stringify(S))}
+ catch(e){toast("No se pudo guardar. Revisa tu conexión o sal del modo privado.")}
+}
+const fin=x=>(x.total>0&&x.hechas>=x.total)||x.fin;
+function sig(f,freq,dia){
+ if(freq==="quin"){const d=date(f);d.setDate(d.getDate()+15);return iso(d)}
+ const [y,m]=f.split("-").map(Number);return iso(new Date(y,m,Math.min(dia,new Date(y,m+1,0).getDate()),12));
+}
+function estado(x){
+ if(fin(x))return"Terminado";if(!x.vence)return"Sin fecha";
+ const d=days(x.vence);if(d<0)return"Atrasado";if(d<=5)return"Pronto";
+ return x.ultimo&&days(x.ultimo)>-20?"Aldia":"Pendiente";
+}
+const NOMBRE={Aldia:"Al día",Pronto:"Vence pronto"};
+/* cuotas sin pagar hasta dentro de "lim" días, incluidas las atrasadas */
+function cuotas(lim){
+ const out=[];
+ for(const x of S.pagos){
+  if(fin(x))continue;
+  if(!x.vence){out.push({x,f:""});continue}
+  let f=x.vence,n=0;const max=x.total>0?x.total-x.hechas:24;
+  while(n<max&&days(f)<=lim){out.push({x,f});n++;if(x.freq==="una")break;f=sig(f,x.freq,x.dia)}
+ }
+ return out.sort((a,b)=>(a.f||"9999").localeCompare(b.f||"9999")||a.x.prio-b.x.prio);
+}
+/* "Ya pagué" solo si está atrasado, es de este mes o vence en 15 días o menos */
+const cerca=x=>!x.vence||days(x.vence)<=15||x.vence.slice(0,7)<=hoy().slice(0,7);
+function pagar(x){
+ const adelanto=!cerca(x);
+ S.historial.unshift({id:"h"+Date.now(),pid:x.id,nombre:x.nombre,monto:x.monto,fecha:hoy(),vence:x.vence,adelanto,prev:{vence:x.vence,hechas:x.hechas,ultimo:x.ultimo||"",fin:!!x.fin}});
+ x.hechas++;x.ultimo=hoy();
+ if(x.freq==="una")x.fin=true;else if(x.vence)x.vence=sig(x.vence,x.freq,x.dia);
+ save();toast((adelanto?"Adelanto registrado: ":"Pago registrado: ")+x.nombre);
+}
+function deshacer(h){
+ const x=S.pagos.find(p=>p.id===h.pid);if(x)Object.assign(x,h.prev);
+ S.historial=S.historial.filter(i=>i!==h);save();
+}
+function asesor(){
+ const box=$("consejo");box.textContent="";
+ if(!S.pagos.length){box.textContent="Agrega tus deudas en Pagos y te digo por cuál empezar.";return}
+ const atr=cuotas(-1).filter(c=>c.f);
+ if(atr.length)box.append(el("p","Tienes "+atr.length+" pago(s) atrasado(s) por "+L(atr.reduce((n,c)=>n+c.x.monto,0))+". Empieza por ahí.","Atrasado"));
+ if(!S.q){box.append(el("div","Escribe abajo cuánto recibiste y armo tu plan."));return}
+ const gastado=S.historial.filter(h=>h.fecha>=S.q.fecha).reduce((n,h)=>n+h.monto,0);
+ let libre=S.q.ing-S.q.apart-gastado;
+ const orden=cuotas(15).sort((a,b)=>(b.f&&days(b.f)<0)-(a.f&&days(a.f)<0)||a.x.prio-b.x.prio||(a.f||"9999").localeCompare(b.f||"9999"));
+ const si=[],no=[];for(const c of orden){if(c.x.monto<=libre){si.push(c);libre-=c.x.monto}else no.push(c)}
+ const grupo=(t,a)=>{if(!a.length)return;box.append(el("b",t));const u=el("ul");for(const c of a)u.append(el("li",c.x.nombre+": "+L(c.x.monto)+(c.f?" ("+nice(c.f)+")":"")));box.append(u)};
+ grupo("Paga ahora, en este orden",si);grupo("No te alcanza para",no);
+ let msg;
+ if(libre<0)msg="Te faltan "+L(-libre)+" para cubrir lo que apartaste. Frena gastos no urgentes.";
+ else if(no.length)msg="Te quedan "+L(libre)+". Te faltan "+L(no.reduce((n,c)=>n+c.x.monto,0)-libre)+". Llama antes del vencimiento y pide prórroga o haz un abono, y evita deudas nuevas.";
+ else msg="Te quedan "+L(libre)+" libres."+(libre>0?" Guarda al menos "+L(Math.floor(libre*.2))+" para imprevistos.":"");
+ box.append(el("div",msg));
+ box.append(el("div",null,"acts"));box.lastChild.append(btn("Copiar resumen para Claude",async()=>{
+  const t="Aconséjame con mis pagos. Recibí "+L(S.q.ing)+", aparto "+L(S.q.apart)+". Pendiente: "+cuotas(30).map(c=>c.x.nombre+" "+L(c.x.monto)+(c.f?" vence "+c.f:"")).join("; ");
+  try{await navigator.clipboard.writeText(t);toast("Copiado. Pégalo en el chat de Claude.")}catch(e){toast("No se pudo copiar.")}
+ }));
+}
+function fila(t,m,sub){const c=el("div",null,"card"),r=el("div",null,"row");r.append(el("b",t),el("b",L(m)));c.append(r,el("small",sub));return c}
+function render(){
+ const prox=cuotas(30),falta=prox.reduce((n,c)=>n+c.x.monto,0),mes=S.historial.filter(h=>h.fecha.slice(0,7)===hoy().slice(0,7)).reduce((n,h)=>n+h.monto,0);
+ $("falta").textContent=L(falta);
+ const pct=mes+falta?Math.round(mes/(mes+falta)*100):0;$("avance").style.width=pct+"%";$("avtxt").textContent="Llevas "+pct+"% cubierto";
+ $("kA").textContent=L(cuotas(-1).filter(c=>c.f).reduce((n,c)=>n+c.x.monto,0));$("kP").textContent=L(mes);
+ $("kD").textContent=L(S.pagos.filter(x=>x.total>0&&!fin(x)).reduce((n,x)=>n+(x.total-x.hechas)*x.monto,0));
+ asesor();
+ const list=$("lista");list.textContent="";
+ for(const x of [...S.pagos].sort((a,b)=>fin(a)-fin(b)||(a.vence||"9999").localeCompare(b.vence||"9999"))){
+  const e=estado(x),c=fila(x.nombre,x.monto,fin(x)?"Completado":x.vence?"Próximo pago: "+nice(x.vence):"Sin fecha: toca Editar para ponerla");
+  c.append(el("br"),el("span",NOMBRE[e]||e,"tag "+e));
+  if(x.total>0){const b=el("div",null,"bar"),i=el("i");i.style.width=Math.min(100,x.hechas/x.total*100)+"%";b.append(i);
+   c.append(b,el("small","Cuota "+x.hechas+" de "+x.total+" · te faltan "+L(Math.max(0,x.total-x.hechas)*x.monto)))}
+  const a=el("div",null,"acts");
+  if(!fin(x)){
+   if(cerca(x))a.append(btn("Ya pagué",()=>pagar(x),"pri"));
+   else a.append(btn(arm==="ad"+x.id?"Confirmar adelanto de "+L(x.monto):"Adelantar cuota",()=>{if(arm==="ad"+x.id){arm=null;pagar(x)}else{arm="ad"+x.id;render()}}));
+  }
+  a.append(btn("Editar",()=>{edit=x.id;for(const k of ["nombre","monto","vence","freq","prio"])$(k).value=x[k];$("total").value=x.total||"";$("hechas").value=x.hechas||"";$("ft").textContent="Editar pago";$("cancel").hidden=false;$("form").scrollIntoView({behavior:"smooth"})}));
+  a.append(btn(arm===x.id?"Confirmar borrado":"Borrar",()=>{if(arm===x.id){S.pagos=S.pagos.filter(p=>p!==x);arm=null;save()}else{arm=x.id;render()}}));
+  c.append(a);list.append(c);
+ }
+ if(!S.pagos.length)list.append(el("div","Todavía no hay pagos. Agrega el primero abajo.","card"));
+ const pend=$("porhacer");pend.textContent="";
+ for(const c of prox)pend.append(fila(c.x.nombre,c.x.monto,!c.f?"Sin fecha":days(c.f)<0?"Atrasado desde "+nice(c.f):"Vence "+nice(c.f)));
+ if(!prox.length)pend.append(el("div","Nada pendiente en los próximos 30 días.","card"));
+ const ok=$("hechos");ok.textContent="";
+ S.historial.forEach(h=>{const c=fila(h.nombre,h.monto,(h.adelanto?"ADELANTO · ":"")+"Pagado el "+nice(h.fecha)+(h.vence?" · vencía "+nice(h.vence):""));
+  if(S.historial.find(i=>i.pid===h.pid)===h){const a=el("div",null,"acts");a.append(btn("Deshacer",()=>deshacer(h)));c.append(a)}ok.append(c)});
+ if(!S.historial.length)ok.append(el("div","Aquí quedará cada pago que marques.","card"));
+}
+function reset(){edit=null;$("form").reset();$("ft").textContent="Agregar pago";$("cancel").hidden=true}
+$("cancel").onclick=reset;
+$("form").onsubmit=e=>{e.preventDefault();
+ const old=S.pagos.find(p=>p.id===edit),vence=$("vence").value;
+ const d={...(old||{id:"p"+Date.now()}),nombre:$("nombre").value.trim(),monto:+$("monto").value,vence,dia:old&&old.vence===vence&&old.dia?old.dia:+vence.slice(8),freq:$("freq").value,total:+$("total").value||0,hechas:+$("hechas").value||0,prio:+$("prio").value,fin:false};
+ if(old)S.pagos[S.pagos.indexOf(old)]=d;else S.pagos.push(d);
+ reset();save();toast("Guardado");
+};
+$("qf").onsubmit=e=>{e.preventDefault();S.q={ing:+$("ing").value,apart:+$("apart").value,fecha:hoy()};save()};
+function fill(){$("ing").value=S.q?S.q.ing:"";$("apart").value=S.q?S.q.apart:""}
+$("exp").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="mis-pagos-copia.json";a.click()};
+$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.pagos)||!Array.isArray(d.historial))throw 0;S=d;fill();save();toast("Copia restaurada")}catch(x){toast("Ese archivo no es una copia válida.")}e.target.value=""};
+$("borrar").onclick=()=>{if($("borrar").dataset.ok){S=vacio();fill();save();delete $("borrar").dataset.ok;$("borrar").textContent="Borrar todos mis datos";toast("Datos borrados")}else{$("borrar").dataset.ok=1;$("borrar").textContent="Toca otra vez para borrar todo"}};
+for(const [id,t] of [["inicio","Inicio"],["pagos","Pagos"],["historial","Historial"],["cuenta","Cuenta"]]){
+ const b=btn(t,()=>{if(b.classList.contains("on"))return;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav button").forEach(n=>n.classList.toggle("on",n===b));scrollTo(0,0)},id==="inicio"?"on":"");
+ document.querySelector("nav").append(b);
+}
+document.addEventListener("pointerdown",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,g=el("span",null,"gota");
+ g.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+ b.append(g);setTimeout(()=>g.remove(),650);
+});
+S=loadLocal();fill();render();
+/* Cuenta con contraseña (se activa al llenar config.js) */
+(async()=>{
+ if(!window.FIREBASE)return;
+ try{
+  const base="https://www.gstatic.com/firebasejs/10.14.1/firebase-";
+  const [A,B,F]=await Promise.all(["app","auth","firestore"].map(n=>import(base+n+".js")));
+  const app=A.initializeApp(window.FIREBASE),auth=B.getAuth(app),db=F.getFirestore(app);
+  let stop=null;
+  const msg=e=>toast({"auth/email-already-in-use":"Ese correo ya tiene cuenta.","auth/invalid-credential":"Correo o contraseña incorrectos.","auth/weak-password":"Usa al menos 6 caracteres."}[e.code]||"No se pudo. Revisa los datos y tu conexión.");
+  $("nocfg").hidden=true;$("auth").hidden=false;
+  $("auth").onsubmit=e=>{e.preventDefault();B.signInWithEmailAndPassword(auth,$("mail").value,$("pass").value).catch(msg)};
+  $("crear").onclick=()=>{if($("auth").reportValidity())B.createUserWithEmailAndPassword(auth,$("mail").value,$("pass").value).catch(msg)};
+  $("olvide").onclick=()=>{if($("mail").reportValidity())B.sendPasswordResetEmail(auth,$("mail").value).then(()=>toast("Revisa tu correo.")).catch(msg)};
+  $("salir").onclick=()=>B.signOut(auth);
+  B.onAuthStateChanged(auth,u=>{
+   if(stop){stop();stop=null}
+   $("auth").hidden=!!u;$("sesion").hidden=!u;$("auth").reset();
+   $("who").textContent=u?u.email:"Modo sin cuenta";$("smail").textContent=u?"Sesión abierta: "+u.email:"";
+   if(!u){remote=null;S=loadLocal();fill();render();return}
+   const ref=F.doc(db,"users",u.uid);remote=async()=>{throw 0};S=vacio();fill();render();
+   stop=F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+    if(snap.exists()){S=snap.data();remote=d=>F.setDoc(ref,d);fill();render()}
+    else if(!snap.metadata.fromCache){S=loadLocal();remote=d=>F.setDoc(ref,d);fill();
+     F.setDoc(ref,S).then(()=>{localStorage.removeItem(KEY);localStorage.removeItem("pagos")}).catch(msg);render()}
+   },msg);
+  });
+ }catch(e){toast("No se pudo conectar con la cuenta.")}
+})();
+</script>
+</body>
+</html>
