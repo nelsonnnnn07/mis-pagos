@@ -175,6 +175,7 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
  <details class="card"><summary>Revisa los gastos pequeños</summary><p>Anota todo durante dos semanas. Los gastos chicos de cada día suelen sumar más de lo que parece.</p></details>
  <h2>Acerca de la app</h2>
  <div class="card"><b>Control de Dinero</b><br><small>App para llevar pagos, deudas a plazos, ingresos y gastos en lempiras. Los consejos son orientación general.</small></div>
+ <div class="card"><small id="ver"></small><div class="acts"><button type="button" id="buscar">Buscar actualización</button></div></div>
  <h2>Mis datos</h2>
  <div class="card"><a href="privacidad.html">Política de privacidad</a></div>
  <div class="card"><button type="button" id="elim">Eliminar mi cuenta</button>
@@ -434,16 +435,30 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-30.2";
-async function actualizar(){
- if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+const VERSION="2026-12-30.3";
+let ultimaRevision=0;
+async function actualizar(manual){
+ if(!location.protocol.startsWith("http"))return;
+ /* no recargar mientras se está escribiendo */
+ if(!manual&&([...document.querySelectorAll("input:not([type=checkbox])")].some(i=>i.offsetParent&&i.value&&i.type!=="date")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))return;
+ if(!manual&&Date.now()-ultimaRevision<5000)return;
+ ultimaRevision=Date.now();
  try{
   const t=await(await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const VERSION="([\w.-]+)"/);
-  if(m&&m[1]!==VERSION&&sessionStorage.getItem("v")!==m[1]){sessionStorage.setItem("v",m[1]);location.replace(location.pathname+"?v="+m[1])}
- }catch(e){}
+  if(!m||m[1]===VERSION){if(manual)toast("Ya tienes la última versión.");return}
+  /* si la recarga trajo una copia vieja, reintenta al minuto y no en bucle */
+  let antes=[];try{antes=(sessionStorage.getItem("v")||"").split("|")}catch(e){}
+  if(!manual&&antes[0]===m[1]&&Date.now()-antes[1]<60000)return;
+  try{sessionStorage.setItem("v",m[1]+"|"+Date.now())}catch(e){}
+  location.replace(location.pathname+"?v="+m[1]+"-"+Date.now());
+ }catch(e){if(manual)toast("Sin conexión. Intenta otra vez.")}
 }
-actualizar();document.addEventListener("visibilitychange",()=>{if(!document.hidden)actualizar()});
+actualizar();setInterval(()=>{if(!document.hidden)actualizar()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)actualizar()});
+for(const ev of ["pageshow","focus","online"])addEventListener(ev,()=>actualizar());
+$("ver").textContent="Versión "+VERSION+" · "+location.hostname;
+$("buscar").onclick=()=>actualizar(true);
 /* Cuentas y datos en Firebase. Cada usuario solo puede leer lo suyo (reglas de Firestore). */
 const FB={apiKey:"AIzaSyCb52Qhmyx6hfGf-KtmQr_48Y_vRmhl274",authDomain:"mis-pagos-cf87a.firebaseapp.com",projectId:"mis-pagos-cf87a",storageBucket:"mis-pagos-cf87a.firebasestorage.app",messagingSenderId:"367462902766",appId:"1:367462902766:web:98494607b63e3fd2767cff"};
 const DOMINIO="@mis-pagos-cf87a.firebaseapp.com";
