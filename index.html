@@ -42,6 +42,8 @@ small,.mute{color:var(--mute)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button,input,select{font:inherit;font-size:16px;color:var(--txt);border:1px solid var(--line);background:#222226;padding:12px 16px;border-radius:14px}
 input,select{width:100%;margin-top:6px;background:#0d0d0f}
+input[type=checkbox]{width:22px;height:22px;margin:0;flex:none;accent-color:#ff453a}label.check{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:14px}
+.mas{margin-bottom:12px}.mas summary{font-size:14px;margin-bottom:10px}.ancho{width:100%}#aviso{border:1px solid #ff453a}
 button{position:relative;overflow:hidden;cursor:pointer;font-weight:600;touch-action:manipulation;transition:transform .2s}button:active{transform:scale(.96)}
 .pri{background:var(--grad);border-color:transparent}
 label{display:block;margin-bottom:12px;font-size:13px;color:var(--mute)}:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -108,49 +110,48 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
 <header hidden><div class="wrap"><img class="logo" src="icono.png" alt="" onerror="this.hidden=true"><div><span id="fecha"></span><h1 aria-label="Control de dinero"><span class="t1">Control de</span><span class="t2">Dinero</span></h1><div id="who">Modo sin cuenta</div></div></div></header>
 <main hidden>
 <section id="inicio">
+ <div class="card" id="aviso" hidden></div>
  <div class="hero"><small>Falta por pagar en los próximos 30 días</small><div class="big" id="falta"></div><div class="bar"><i id="avance"></i></div><small id="avtxt"></small></div>
  <div class="grid"><div><small>Atrasado</small><b id="kA" class="Atrasado"></b></div><div><small>Pagado este mes</small><b id="kP" class="Aldia"></b></div><div><small>Deuda a plazos</small><b id="kD"></b></div></div>
- <h2>Repartir mi dinero</h2>
- <form class="card" id="qf">
-  <label>Dinero que recibí (L)<input id="ing" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
-  <label>Aparto para comida, transporte y otros (L)<input id="apart" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
-  <button class="pri">Repartir mi dinero</button>
- </form>
  <h2>Tu asesor</h2><div class="card" id="consejo"></div>
 </section>
 <section id="pagos" hidden>
- <h2>Mis deudas y pagos</h2><div class="card">Que tu iPhone te avise un día antes de cada pago.<div class="acts"><button type="button" class="pri" id="ics">Agregar al calendario</button></div></div><div id="lista"></div>
- <h2 id="ft">Agregar pago</h2>
- <form class="card" id="form">
-  <label>Nombre<input id="nombre" required maxlength="40"></label>
-  <label>Monto de cada pago (L)<input id="monto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
-  <label>Próxima fecha de pago<input id="vence" type="date" required></label>
+ <h2>Mis pagos</h2>
+ <button type="button" class="pri ancho" id="nuevo">+ Agregar pago</button>
+ <form class="card" id="form" hidden>
+  <b id="ft">Agregar pago</b><br><br>
+  <label>¿Qué vas a pagar?<input id="nombre" required maxlength="40" placeholder="Carro, aire, préstamo…"></label>
+  <label>¿Cuánto pagas cada vez? (L)<input id="monto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
+  <label>¿Cuándo te toca pagar?<input id="vence" type="date" required></label>
+  <details class="mas" id="masp"><summary>Más opciones</summary>
   <label>Se repite<select id="freq"><option value="mes">Cada mes</option><option value="quin">Cada quincena</option><option value="una">Una sola vez</option></select></label>
-  <label>Si es a plazos: ¿cuántos pagos en total? (vacío si no termina)<input id="total" type="number" min="1" step="1" inputmode="numeric"></label>
+  <label>Si es a plazos: ¿cuántos pagos en total?<input id="total" type="number" min="1" step="1" inputmode="numeric"></label>
   <label>¿Cuántos de esos ya hiciste?<input id="hechas" type="number" min="0" step="1" inputmode="numeric"></label>
   <label>Importancia<select id="prio"><option value="1">Alta</option><option value="2" selected>Media</option><option value="3">Baja</option></select></label>
-  <div class="acts"><button class="pri">Guardar</button><button type="button" id="cancel" hidden>Cancelar</button></div>
+  </details>
+  <div class="acts"><button class="pri">Guardar</button><button type="button" id="cancel">Cancelar</button></div>
  </form>
+ <div id="lista"></div>
+ <div class="card"><small>¿Quieres que tu iPhone te avise un día antes?</small><div class="acts"><button type="button" id="ics">Agregar al calendario</button></div></div>
 </section>
 <section id="historial" hidden><h2>Aún no pagados</h2><div id="porhacer"></div><h2>Ya pagados</h2><div id="hechos"></div></section>
 <section id="resumen" hidden>
  <h2>Mi dinero</h2>
- <div class="seg" id="seg"><button type="button" data-p="dia" class="on">Día</button><button type="button" data-p="sem">Semana</button><button type="button" data-p="quin">Quincena</button><button type="button" data-p="mes">Mes</button></div>
+ <div class="seg" id="seg"><button type="button" data-p="dia">Día</button><button type="button" data-p="sem">Semana</button><button type="button" data-p="quin">Quincena</button><button type="button" data-p="mes" class="on">Mes</button></div>
  <div class="hero"><div class="row per"><button type="button" id="ant" aria-label="Anterior">‹</button><small id="ptit"></small><button type="button" id="sigp" aria-label="Siguiente">›</button></div><div class="big" id="queda"></div><small id="qdet"></small></div>
- <form class="card" id="mf" style="margin-top:10px">
-  <label>Tipo<select id="mtipo"><option value="i">Ingreso (me entró)</option><option value="g">Gasto (salió)</option></select></label>
-  <label>Descripción<input id="mdesc" required maxlength="40" placeholder="Ventas, comida, pasaje…"></label>
-  <label>Monto (L)<input id="mmonto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
+ <h2>Anotar dinero</h2>
+ <form class="card" id="mf">
+  <div class="seg" id="tipos"><button type="button" data-t="g" class="on">Gasté</button><button type="button" data-t="i">Me entró</button></div>
+  <label>¿Cuánto? (L)<input id="mmonto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
+  <label><span id="mdlab">¿En qué gastaste? (opcional)</span><input id="mdesc" maxlength="40" autocomplete="off"></label>
+  <details class="mas" id="masm"><summary>Más opciones</summary>
   <label>Fecha (vacía = hoy)<input id="mfecha" type="date"></label>
-  <button class="pri">Anotar</button>
+  <label class="check" id="diariol"><input type="checkbox" id="diario">Es un gasto de todos los días</label>
+  </details>
+  <button class="pri ancho">Anotar gasto</button>
  </form>
- <h2>Gastos de cada día</h2>
+ <h2 id="fijt">Gastos de cada día</h2>
  <div id="fijos"></div>
- <form class="card" id="ff">
-  <label>Gasto que haces a diario<input id="fdesc" required maxlength="40" placeholder="Almuerzo, pasaje, gasolina…"></label>
-  <label>Monto por día (L)<input id="fmonto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
-  <button class="pri">Agregar gasto diario</button>
- </form>
  <h2>Movimientos</h2><div id="movs"></div>
  <h2>En qué se va mi dinero</h2><div class="card" id="graf"></div>
  <h2>Cuándo termino de pagar</h2><div id="fines"></div>
@@ -160,10 +161,10 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
  <div class="card"><b id="pnom"></b><br><small id="pdat"></small><br><small id="sync"></small><div class="acts"><button type="button" id="salir">Cerrar sesión</button></div></div>
  <div class="card">☁️ <b>Respaldo automático</b><br><small>Cada cambio se guarda solo en tu cuenta. Si no hay internet, se sube cuando vuelva la conexión y abras la app.</small></div>
  <h2>Cómo funciona</h2>
- <details class="card"><summary>Inicio</summary><p>Muestra lo que falta pagar en los próximos 30 días y lo atrasado. Escribe cuánto recibiste y el asesor te dice qué pagar primero.</p></details>
- <details class="card"><summary>Pagos</summary><p>Agrega cada deuda con su monto y fecha. Si es a plazos, pon cuántas cuotas son. Toca «Ya pagué» cuando la canceles.</p></details>
+ <details class="card"><summary>Inicio</summary><p>Muestra lo que falta pagar en los próximos 30 días y lo atrasado. Si un pago está atrasado o vence en 3 días o menos, sale un recordatorio arriba. El asesor usa lo que anotas en Dinero para decirte qué pagar primero.</p></details>
+ <details class="card"><summary>Pagos</summary><p>Toca «Agregar pago» y pon nombre, monto y fecha. Si es a plazos, abre «Más opciones» y pon cuántas cuotas son. Toca «Ya pagué» cuando la canceles.</p></details>
  <details class="card"><summary>Historial</summary><p>Lo pendiente y lo que ya pagaste. Si te equivocas, puedes deshacer el último pago de cada deuda.</p></details>
- <details class="card"><summary>Dinero</summary><p>Anota lo que entra y lo que gastas, y revisa por día, semana, quincena o mes. Los gastos diarios se anotan con un toque.</p></details>
+ <details class="card"><summary>Dinero</summary><p>Anota lo que entra y lo que gastas, y revisa por día, semana, quincena o mes. La descripción es opcional. Si un gasto es de todos los días, márcalo en «Más opciones» y después lo anotas con un toque.</p></details>
  <h2>Consejos para tu dinero</h2>
  <details class="card"><summary>Paga en orden</summary><p>Primero lo atrasado, luego lo que te cobra mora o te puede quitar algo, y después lo demás.</p></details>
  <details class="card"><summary>Aparta antes de gastar</summary><p>Cuando recibas dinero, separa de una vez las cuotas. Lo que sobre es lo que puedes gastar.</p></details>
@@ -255,22 +256,25 @@ function asesor(){
  if(!S.pagos.length){box.textContent="Agrega tus deudas en Pagos y te digo por cuál empezar.";return}
  const atr=cuotas(-1).filter(c=>c.f);
  if(atr.length)box.append(el("p","Tienes "+atr.length+" pago(s) atrasado(s) por "+L(atr.reduce((n,c)=>n+c.x.monto,0))+". Empieza por ahí.","Atrasado"));
- if(!S.q){box.append(el("div","Escribe arriba cuánto recibiste y armo tu plan."));return}
- const gastado=S.historial.filter(h=>h.fecha>=S.q.fecha).reduce((n,h)=>n+h.monto,0);
- let libre=S.q.ing-S.q.apart-gastado;
+ const mov=S.mov||[];
+ if(!mov.some(m=>m.tipo==="i")){box.append(el("div","Anota en Dinero lo que te entró y te digo qué pagar primero."));return}
+ const desde=mov.reduce((a,m)=>m.fecha<a?m.fecha:a,hoy());
+ let libre=mov.reduce((n,m)=>n+(m.tipo==="i"?m.monto:-m.monto),0)-S.historial.filter(h=>h.fecha>=desde).reduce((n,h)=>n+h.monto,0);
+ box.append(el("p","Tienes disponible: "+L(libre)));
+ if(libre<0){box.append(el("div","Has gastado más de lo que anotaste que entró. Frena gastos no urgentes."));return}
  const orden=cuotas(15).sort((a,b)=>(b.f&&days(b.f)<0)-(a.f&&days(a.f)<0)||a.x.prio-b.x.prio||(a.f||"9999").localeCompare(b.f||"9999"));
  const si=[],no=[];for(const c of orden){if(c.x.monto<=libre){si.push(c);libre-=c.x.monto}else no.push(c)}
  const grupo=(t,a)=>{if(!a.length)return;box.append(el("b",t));const u=el("ul");for(const c of a)u.append(el("li",c.x.nombre+": "+L(c.x.monto)+(c.f?" ("+nice(c.f)+")":"")));box.append(u)};
- grupo("Paga ahora, en este orden",si);grupo("No te alcanza para",no);
- let msg;
- if(libre<0)msg="Te faltan "+L(-libre)+" para cubrir lo que apartaste. Frena gastos no urgentes.";
- else if(no.length)msg="Te quedan "+L(libre)+". Te faltan "+L(no.reduce((n,c)=>n+c.x.monto,0)-libre)+". Llama antes del vencimiento y pide prórroga o haz un abono, y evita deudas nuevas.";
- else msg="Te quedan "+L(libre)+" libres."+(libre>0?" Guarda al menos "+L(Math.floor(libre*.2))+" para imprevistos.":"");
- box.append(el("div",msg));
- box.append(el("div",null,"acts"));box.lastChild.append(btn("Copiar resumen",async()=>{
-  const t="Resumen de mis pagos. Recibí "+L(S.q.ing)+", aparto "+L(S.q.apart)+". Pendiente: "+cuotas(30).map(c=>c.x.nombre+" "+L(c.x.monto)+(c.f?" vence "+c.f:"")).join("; ");
-  try{await navigator.clipboard.writeText(t);toast("Resumen copiado.")}catch(e){toast("No se pudo copiar.")}
- }));
+ grupo("Paga en este orden",si);grupo("No te alcanza para",no);
+ box.append(el("div",no.length?"Te faltan "+L(no.reduce((n,c)=>n+c.x.monto,0)-libre)+". Pide prórroga o haz un abono antes de la fecha.":"Te quedan "+L(libre)+" libres."+(libre>0?" Guarda al menos "+L(Math.floor(libre*.2))+" para imprevistos.":"")));
+}
+/* recordatorio: atrasados y los que vencen en 3 días o menos */
+function recordar(){
+ const box=$("aviso"),urge=S.pagos.filter(x=>!fin(x)&&x.vence&&days(x.vence)<=3).sort((a,b)=>a.vence.localeCompare(b.vence));
+ box.textContent="";box.hidden=!urge.length;if(!urge.length)return;
+ box.append(el("b","🔔 Recordatorio de pago"));
+ for(const x of urge){const d=days(x.vence),r=el("div",null,"acts");
+  r.append(el("div",x.nombre+": "+L(x.monto)+" · "+(d<0?"atrasado "+-d+(d===-1?" día":" días"):d===0?"vence hoy":d===1?"vence mañana":"vence en "+d+" días"),d<0?"Atrasado":""),btn("Ya pagué",()=>pagar(x),"pri"));box.append(r)}
 }
 function fila(t,m,sub){const c=el("div",null,"card"),r=el("div",null,"row");r.append(el("b",t),el("b",L(m)));c.append(r,el("small",sub));return c}
 function render(){
@@ -279,7 +283,7 @@ function render(){
  const pct=mes+falta?Math.round(mes/(mes+falta)*100):0;$("avance").style.width=pct+"%";$("avtxt").textContent="Llevas "+pct+"% cubierto";
  $("kA").textContent=L(cuotas(-1).filter(c=>c.f).reduce((n,c)=>n+c.x.monto,0));$("kP").textContent=L(mes);
  $("kD").textContent=L(S.pagos.filter(x=>x.total>0&&!fin(x)).reduce((n,x)=>n+(x.total-x.hechas)*x.monto,0));
- asesor();resumen();
+ recordar();asesor();resumen();
  const list=$("lista");list.textContent="";
  for(const x of [...S.pagos].sort((a,b)=>fin(a)-fin(b)||(a.vence||"9999").localeCompare(b.vence||"9999"))){
   const e=estado(x),c=fila(x.nombre,x.monto,fin(x)?"Completado":x.vence?"Próximo pago: "+nice(x.vence):"Sin fecha: toca Editar para ponerla");
@@ -291,11 +295,11 @@ function render(){
    if(cerca(x))a.append(btn("Ya pagué",()=>pagar(x),"pri"));
    else a.append(btn(arm==="ad"+x.id?"Confirmar adelanto de "+L(x.monto):"Adelantar cuota",()=>{if(arm==="ad"+x.id){arm=null;pagar(x)}else{arm="ad"+x.id;render()}}));
   }
-  a.append(btn("Editar",()=>{edit=x.id;for(const k of ["nombre","monto","vence","freq","prio"])$(k).value=k==="monto"?miles(x[k]):x[k];$("total").value=x.total||"";$("hechas").value=x.hechas||"";$("ft").textContent="Editar pago";$("cancel").hidden=false;$("form").scrollIntoView({behavior:"smooth"})}));
+  a.append(btn("Editar",()=>{edit=x.id;for(const k of ["nombre","monto","vence","freq","prio"])$(k).value=k==="monto"?miles(x[k]):x[k];$("total").value=x.total||"";$("hechas").value=x.hechas||"";$("ft").textContent="Editar pago";abrir(true);$("form").scrollIntoView({behavior:"smooth"})}));
   a.append(btn(arm===x.id?"Confirmar borrado":"Borrar",()=>{if(arm===x.id){S.pagos=S.pagos.filter(p=>p!==x);arm=null;save()}else{arm=x.id;render()}}));
   c.append(a);list.append(c);
  }
- if(!S.pagos.length)list.append(el("div","Todavía no hay pagos. Agrega el primero abajo.","card"));
+ if(!S.pagos.length)list.append(el("div","Todavía no hay pagos. Toca «+ Agregar pago».","card"));
  const pend=$("porhacer");pend.textContent="";
  for(const c of prox)pend.append(fila(c.x.nombre,c.x.monto,!c.f?"Sin fecha":days(c.f)<0?"Atrasado desde "+nice(c.f):"Vence "+nice(c.f)));
  if(!prox.length)pend.append(el("div","Nada pendiente en los próximos 30 días.","card"));
@@ -304,7 +308,7 @@ function render(){
   if(S.historial.find(i=>i.pid===h.pid)===h){const a=el("div",null,"acts");a.append(btn("Deshacer",()=>deshacer(h)));c.append(a)}ok.append(c)});
  if(!S.historial.length)ok.append(el("div","Aquí quedará cada pago que marques.","card"));
 }
-let per="dia",salto=0;
+let per="mes",salto=0;
 function rango(){
  const d=date(hoy());let a,b,t;
  if(per==="dia"){d.setDate(d.getDate()+salto);a=b=iso(d);t=salto===0?"Hoy":salto===-1?"Ayer":nice(a)}
@@ -327,6 +331,7 @@ function resumen(){
   if(!hecho)ac.append(btn("Lo gasté hoy",()=>{(S.mov=S.mov||[]).unshift({id:"m"+Date.now(),fid:f.id,tipo:"g",desc:f.desc,monto:f.monto,fecha:hoy()});save();toast("Gasto anotado")},"pri"));
   ac.append(btn("Eliminar",()=>{S.fijos=S.fijos.filter(i=>i!==f);save()}));c.append(ac);fx.append(c);
  }
+ $("fijt").hidden=!fijos.length;
  if(fijos.length){const tot=suma(fijos);fx.prepend(el("div","Al día: "+L(tot)+" · En 30 días: "+L(tot*30)+" · Falta hoy: "+L(falta),"card"))}
  const g=$("graf");g.textContent="";
  const act=S.pagos.filter(x=>!fin(x)).map(x=>({x,v:x.freq==="quin"?x.monto*2:x.freq==="una"?0:x.monto})).filter(a=>a.v).sort((a,b)=>b.v-a.v),total=act.reduce((n,a)=>n+a.v,0);
@@ -336,10 +341,19 @@ function resumen(){
  for(const x of S.pagos.filter(x=>x.total>0&&!fin(x)&&x.vence)){let d=x.vence;for(let k=1;k<Math.min(x.total-x.hechas,600);k++)d=sig(d,x.freq,x.dia);f.append(fila(x.nombre,(x.total-x.hechas)*x.monto,"Faltan "+(x.total-x.hechas)+" pagos · terminas el "+nice(d)))}
  if(!f.children.length)f.append(el("div","Aquí salen tus deudas a plazos con fecha.","card"));
 }
-$("mf").onsubmit=e=>{e.preventDefault();const tipo=$("mtipo").value,fecha=$("mfecha").value||hoy();
+let tipo="g";
+function ponerTipo(t){tipo=t;const g=t==="g";
+ for(const b of $("tipos").children)b.classList.toggle("on",b.dataset.t===t);
+ $("mdlab").textContent=g?"¿En qué gastaste? (opcional)":"¿De qué te entró? (opcional)";
+ $("diariol").hidden=!g;if(!g)$("diario").checked=false;
+ $("mf").querySelector(".pri").textContent=g?"Anotar gasto":"Anotar ingreso";
+}
+for(const b of $("tipos").children)b.onclick=()=>ponerTipo(b.dataset.t);
+$("mf").onsubmit=e=>{e.preventDefault();const fecha=$("mfecha").value||hoy(),monto=num("mmonto");
  if(fecha>hoy()){toast("Esa fecha todavía no llega.");return}
- (S.mov=S.mov||[]).unshift({id:"m"+Date.now(),tipo,desc:$("mdesc").value.trim(),monto:num("mmonto"),fecha});$("mf").reset();$("mtipo").value=tipo;save();toast(tipo==="i"?"Ingreso anotado":"Gasto anotado")};
-$("ff").onsubmit=e=>{e.preventDefault();(S.fijos=S.fijos||[]).push({id:"f"+Date.now(),desc:$("fdesc").value.trim(),monto:num("fmonto")});$("ff").reset();save()};
+ const diario=tipo==="g"&&$("diario").checked,desc=$("mdesc").value.trim()||(diario?"Gasto diario":tipo==="i"?"Ingreso":"Gasto"),m={id:"m"+Date.now(),tipo,desc,monto,fecha};
+ if(diario){m.fid="f"+Date.now();(S.fijos=S.fijos||[]).push({id:m.fid,desc,monto})}
+ (S.mov=S.mov||[]).unshift(m);$("mf").reset();$("masm").open=false;document.activeElement.blur();save();toast(tipo==="i"?"Ingreso anotado":"Gasto anotado")};
 for(const x of $("seg").children)x.onclick=()=>{per=x.dataset.p;salto=0;for(const y of $("seg").children)y.classList.toggle("on",y===x);render()};
 $("ant").onclick=()=>{salto--;render()};$("sigp").onclick=()=>{if(salto<0){salto++;render()}};
 $("ics").onclick=()=>{
@@ -351,17 +365,17 @@ $("ics").onclick=()=>{
  const a=el("a");a.href=URL.createObjectURL(new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//mispagos//ES",...ev,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"}));
  a.download="mis-pagos.ics";document.body.append(a);a.click();a.remove();
 };
-function reset(){edit=null;$("form").reset();$("ft").textContent="Agregar pago";$("cancel").hidden=true}
+function abrir(si){$("form").hidden=!si;$("nuevo").hidden=si;$("masp").open=si&&!!edit}
+function reset(){edit=null;$("form").reset();$("ft").textContent="Agregar pago";abrir(false)}
+$("nuevo").onclick=()=>abrir(true);
 $("cancel").onclick=reset;
 $("form").onsubmit=e=>{e.preventDefault();
  const old=S.pagos.find(p=>p.id===edit),vence=$("vence").value;
  const d={...(old||{id:"p"+Date.now()}),nombre:$("nombre").value.trim(),monto:num("monto"),vence,dia:old&&old.vence===vence&&old.dia?old.dia:+vence.slice(8),freq:$("freq").value,total:+$("total").value||0,hechas:+$("hechas").value||0,prio:+$("prio").value,fin:false};
  if(old)S.pagos[S.pagos.indexOf(old)]=d;else S.pagos.push(d);
- reset();save();toast("Guardado");
+ document.activeElement.blur();reset();save();toast("Guardado");
 };
-$("qf").onsubmit=e=>{e.preventDefault();S.q={ing:num("ing"),apart:num("apart"),fecha:hoy()};save()};
-function fill(){$("ing").value=S.q?miles(S.q.ing):"";$("apart").value=S.q?miles(S.q.apart):""}
-$("borrar").onclick=()=>{if($("borrar").dataset.ok){S=vacio();fill();save();delete $("borrar").dataset.ok;$("borrar").textContent="Borrar todos mis datos";toast("Datos borrados")}else{$("borrar").dataset.ok=1;$("borrar").textContent="Toca otra vez para borrar todo"}};
+$("borrar").onclick=()=>{if($("borrar").dataset.ok){S=vacio();reset();save();delete $("borrar").dataset.ok;$("borrar").textContent="Borrar todos mis datos";toast("Datos borrados")}else{$("borrar").dataset.ok=1;$("borrar").textContent="Toca otra vez para borrar todo"}};
 for(const [id,t] of [["inicio","Inicio"],["pagos","Pagos"],["historial","Historial"],["resumen","Dinero"],["cuenta","Cuenta"]]){
  const b=btn(t,()=>{if(b.classList.contains("on"))return;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav button").forEach(n=>n.classList.toggle("on",n===b));scrollTo(0,0)},id==="inicio"?"on":"");
  document.querySelector("nav").append(b);
@@ -403,7 +417,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-29.12";
+const VERSION="2026-12-30.1";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
@@ -504,8 +518,8 @@ $("lgo").disabled=true;
      const d=snap.data(),igual=listo&&d.json===JSON.stringify(S);
      perfil=d.perfil;if(!igual)S=JSON.parse(d.json);
      guardar=escribir;pintarPerfil();
-     if(!listo){listo=true;mostrar(true);fill();render();mover()}
-     else if(!igual){if(!document.activeElement.matches("input"))fill();render()}
+     if(!listo){listo=true;mostrar(true);render();mover()}
+     else if(!igual)render()
     }else if(!snap.metadata.fromCache&&!creando){
      creando=true;
      const nombre=(u.email||"").split("@")[0],p=nuevoPerfil||{nombre,nac:"",pais:"",ciudad:""};
