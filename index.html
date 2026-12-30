@@ -76,6 +76,7 @@ h1{margin:4px 0;line-height:1}h1 span{display:block}
 nav{transition:transform .32s cubic-bezier(.3,1.3,.5,1),opacity .2s}
 nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px)) scale(.9);opacity:0;pointer-events:none}
 #consejo{border-color:rgba(232,20,12,.35);background:linear-gradient(160deg,rgba(232,20,12,.12),var(--card) 55%)}#consejo p{margin:0 0 12px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}summary::-webkit-details-marker{display:none}summary::after{content:"+";color:#ff453a;font-size:20px;line-height:1}details[open] summary::after{content:"−"}details p{margin:10px 0 0;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -151,8 +152,21 @@ nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px))
 <section id="cuenta" hidden>
  <h2>Mi cuenta</h2>
  <div class="card"><b id="pnom"></b><br><small id="pdat"></small><br><small id="sync"></small><div class="acts"><button type="button" id="salir">Cerrar sesión</button></div></div>
- <h2>Respaldo</h2>
- <div class="card">Guarda una copia de tus datos o recupérala.<div class="acts"><button id="exp">Descargar copia</button></div><label>Restaurar copia<input id="imp" type="file" accept=".json,application/json"></label></div>
+ <div class="card">☁️ <b>Respaldo automático</b><br><small>Cada cambio se guarda solo en tu cuenta. Si no hay internet, se sube cuando vuelva la conexión y abras la app.</small></div>
+ <h2>Cómo funciona</h2>
+ <details class="card"><summary>Inicio</summary><p>Muestra lo que falta pagar en los próximos 30 días y lo atrasado. Escribe cuánto recibiste y el asesor te dice qué pagar primero.</p></details>
+ <details class="card"><summary>Pagos</summary><p>Agrega cada deuda con su monto y fecha. Si es a plazos, pon cuántas cuotas son. Toca «Ya pagué» cuando la canceles.</p></details>
+ <details class="card"><summary>Historial</summary><p>Lo pendiente y lo que ya pagaste. Si te equivocas, puedes deshacer el último pago de cada deuda.</p></details>
+ <details class="card"><summary>Dinero</summary><p>Anota lo que entra y lo que gastas, y revisa por día, semana, quincena o mes. Los gastos diarios se anotan con un toque.</p></details>
+ <h2>Consejos para tu dinero</h2>
+ <details class="card"><summary>Paga en orden</summary><p>Primero lo atrasado, luego lo que te cobra mora o te puede quitar algo, y después lo demás.</p></details>
+ <details class="card"><summary>Aparta antes de gastar</summary><p>Cuando recibas dinero, separa de una vez las cuotas. Lo que sobre es lo que puedes gastar.</p></details>
+ <details class="card"><summary>Arma un fondo de emergencia</summary><p>Guarda una parte de cada ingreso, aunque sea 5 o 10%. La meta es llegar a cubrir al menos un mes de gastos.</p></details>
+ <details class="card"><summary>Cuidado con las cuotas nuevas</summary><p>Antes de sacar algo a plazos, suma lo que ya pagas al mes. Si apenas te alcanza, espera a terminar una deuda.</p></details>
+ <details class="card"><summary>Revisa los gastos pequeños</summary><p>Anota todo durante dos semanas. Los gastos chicos de cada día suelen sumar más de lo que parece.</p></details>
+ <h2>Acerca de la app</h2>
+ <div class="card"><b>Control de Dinero</b><br><small>App para llevar pagos, deudas a plazos, ingresos y gastos en lempiras. Los consejos son orientación general.</small></div>
+ <h2>Mis datos</h2>
  <div class="card"><button id="borrar">Borrar todos mis datos</button></div>
 </section>
 <footer class="firma">Propiedad de <b>Nelson Mendoza</b><br>© 2026 · Todos los derechos reservados</footer>
@@ -338,8 +352,6 @@ $("form").onsubmit=e=>{e.preventDefault();
 };
 $("qf").onsubmit=e=>{e.preventDefault();S.q={ing:num("ing"),apart:num("apart"),fecha:hoy()};save()};
 function fill(){$("ing").value=S.q?miles(S.q.ing):"";$("apart").value=S.q?miles(S.q.apart):""}
-$("exp").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="mis-pagos-copia.json";a.click()};
-$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.pagos)||!Array.isArray(d.historial))throw 0;S=d;fill();save();toast("Copia restaurada")}catch(x){toast("Ese archivo no es una copia válida.")}e.target.value=""};
 $("borrar").onclick=()=>{if($("borrar").dataset.ok){S=vacio();fill();save();delete $("borrar").dataset.ok;$("borrar").textContent="Borrar todos mis datos";toast("Datos borrados")}else{$("borrar").dataset.ok=1;$("borrar").textContent="Toca otra vez para borrar todo"}};
 for(const [id,t] of [["inicio","Inicio"],["pagos","Pagos"],["historial","Historial"],["resumen","Dinero"],["cuenta","Cuenta"]]){
  const b=btn(t,()=>{if(b.classList.contains("on"))return;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav button").forEach(n=>n.classList.toggle("on",n===b));scrollTo(0,0)},id==="inicio"?"on":"");
@@ -370,7 +382,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-29.8";
+const VERSION="2026-12-29.9";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
