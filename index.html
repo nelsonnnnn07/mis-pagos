@@ -57,7 +57,7 @@ section{animation:entra .14s ease-out}@keyframes entra{from{opacity:.7;transform
 #login{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 36px) 22px calc(env(safe-area-inset-bottom) + 30px);text-align:center}
 #login form{text-align:left}#login img{width:84px;height:84px;border-radius:21px}#login h2{margin:14px 0 18px;font-size:26px}
 #login button{width:100%;margin-top:8px}#login .link{background:none;border:0;color:var(--mute);font-size:14px}
-.check{display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px}.check input{width:20px;height:20px;margin:0;accent-color:var(--red)}
+a{color:#ff6961}.check{display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px}.check input{width:20px;height:20px;margin:0;accent-color:var(--red)}
 .seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:16px;margin-bottom:10px}.seg button{flex:1;min-width:0;padding:9px 0;border:0;background:none;font-size:13px}.seg button.on{background:var(--grad)}
 .per{align-items:center}.per button{padding:2px 16px;font-size:22px;background:rgba(255,255,255,.12);position:relative;z-index:1}.per button:disabled{opacity:.3}
 .entra .row b:last-child{color:var(--ok)}.sale .row b:last-child{color:var(--bad)}
@@ -92,9 +92,9 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
   <label><span id="lulab">Usuario o correo</span><input id="lu" required minlength="3" maxlength="60" autocomplete="username" autocapitalize="none" autocorrect="off"></label>
   <div id="extra" hidden>
    <label id="lmailw">Correo (opcional, para recuperar tu contraseña)<input id="lmail" type="email" autocomplete="email"></label>
-   <label>Fecha de nacimiento<input id="lnac" type="date"></label>
-   <label id="lpaisw">País<input id="lpais" maxlength="40" autocomplete="country-name"></label>
-   <label id="lciuw">Ciudad<input id="lciu" maxlength="40" autocomplete="address-level2"></label>
+   <label>Fecha de nacimiento (opcional)<input id="lnac" type="date"></label>
+   <label id="lpaisw">País (opcional)<input id="lpais" maxlength="40" autocomplete="country-name"></label>
+   <label id="lciuw">Ciudad (opcional)<input id="lciu" maxlength="40" autocomplete="address-level2"></label>
   </div>
   <label><span id="lplab">Contraseña</span><input id="lp" type="password" required minlength="6" autocomplete="current-password"></label>
   <label class="check"><input type="checkbox" id="lrec" checked>Recordarme</label>
@@ -102,7 +102,7 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
   <button type="button" id="lalt">Crear cuenta nueva</button>
   <button type="button" class="link" id="lolv">Olvidé mi contraseña</button>
  </form>
- <small>Tu cuenta y tus datos se guardan en internet. Entra desde cualquier teléfono.</small>
+ <small>Tu cuenta y tus datos se guardan en internet. Entra desde cualquier teléfono.<br>Al crear tu cuenta aceptas la <a href="privacidad.html">política de privacidad</a>.</small>
  <footer class="firma">Propiedad de <b>Nelson Mendoza</b><br>© 2026 · Todos los derechos reservados</footer>
 </div>
 <header hidden><div class="wrap"><img class="logo" src="icono.png" alt="" onerror="this.hidden=true"><div><span id="fecha"></span><h1 aria-label="Control de dinero"><span class="t1">Control de</span><span class="t2">Dinero</span></h1><div id="who">Modo sin cuenta</div></div></div></header>
@@ -173,6 +173,9 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
  <h2>Acerca de la app</h2>
  <div class="card"><b>Control de Dinero</b><br><small>App para llevar pagos, deudas a plazos, ingresos y gastos en lempiras. Los consejos son orientación general.</small></div>
  <h2>Mis datos</h2>
+ <div class="card"><a href="privacidad.html">Política de privacidad</a></div>
+ <div class="card"><button type="button" id="elim">Eliminar mi cuenta</button>
+  <form id="ef" hidden><p>Se borrarán tu cuenta y todos tus datos. No se puede deshacer.</p><label>Escribe tu contraseña<input id="ep" type="password" autocomplete="current-password" required></label><div class="acts"><button class="pri" id="ego">Eliminar definitivamente</button><button type="button" id="eno">Cancelar</button></div></form></div>
  <div class="card"><button id="borrar">Borrar todos mis datos</button></div>
 </section>
 <footer class="firma">Propiedad de <b>Nelson Mendoza</b><br>© 2026 · Todos los derechos reservados</footer>
@@ -400,7 +403,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-29.10";
+const VERSION="2026-12-29.12";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
@@ -419,7 +422,7 @@ function ver(m){
  modo=m;const n=m==="crear";
  $("ltit").textContent=n?"Crea tu cuenta":"Inicia sesión";
  $("lulab").textContent=n?"Usuario (letras y números, sin espacios)":"Usuario o correo";
- $("extra").hidden=!n;$("lnac").required=$("lpais").required=$("lciu").required=n;
+ $("extra").hidden=!n;
  $("lgo").textContent=n?"Crear cuenta":"Entrar";
  $("lalt").textContent=n?"Ya tengo cuenta":"Crear cuenta nueva";$("lolv").hidden=n;
 }
@@ -471,6 +474,24 @@ $("lgo").disabled=true;
   };
   $("salir").onclick=()=>B.signOut(auth).then(()=>location.reload()).catch(fallo);
   let parar=null;
+  $("elim").onclick=()=>{$("ef").hidden=false;$("elim").hidden=true};
+  $("eno").onclick=()=>{$("ef").reset();$("ef").hidden=true;$("elim").hidden=false};
+  $("ef").onsubmit=async e=>{
+   e.preventDefault();const u=auth.currentUser;if(!u)return;$("ego").disabled=true;
+   try{
+    await B.reauthenticateWithCredential(u,B.EmailAuthProvider.credential(u.email,$("ep").value));
+    if(parar){parar();parar=null}guardar=null;
+    await F.deleteDoc(F.doc(db,"users",u.uid));
+    await B.deleteUser(u);
+    const id=(perfil&&perfil.nombre||"").toLowerCase();
+    try{const l=lee("mp_users")||{};delete l[id];localStorage.setItem("mp_users",JSON.stringify(l));for(const k of [BASE+":"+id,BASE,"pagos","mp_ses"])localStorage.removeItem(k);if(!Object.keys(l).length)localStorage.removeItem("mp_users")}catch(x){}
+    try{await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch(x){}
+    location.reload();
+   }catch(x){
+    if(!parar){location.reload();return}
+    $("ego").disabled=false;fallo(x);
+   }
+  };
   B.onAuthStateChanged(auth,u=>{
    if(parar){parar();parar=null}
    guardar=null;
