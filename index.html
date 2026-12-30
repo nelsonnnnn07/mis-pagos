@@ -75,6 +75,7 @@ h1{margin:4px 0;line-height:1}h1 span{display:block}
 /* barra que se oculta al bajar y vuelve sola */
 nav{transition:transform .32s cubic-bezier(.3,1.3,.5,1),opacity .2s}
 nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px)) scale(.9);opacity:0;pointer-events:none}
+#consejo{border-color:rgba(232,20,12,.35);background:linear-gradient(160deg,rgba(232,20,12,.12),var(--card) 55%)}#consejo p{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -101,19 +102,20 @@ nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px))
 <section id="inicio">
  <div class="hero"><small>Falta por pagar en los próximos 30 días</small><div class="big" id="falta"></div><div class="bar"><i id="avance"></i></div><small id="avtxt"></small></div>
  <div class="grid"><div><small>Atrasado</small><b id="kA" class="Atrasado"></b></div><div><small>Pagado este mes</small><b id="kP" class="Aldia"></b></div><div><small>Deuda a plazos</small><b id="kD"></b></div></div>
- <h2>Tu asesor</h2><div class="card" id="consejo"></div>
+ <h2>Repartir mi dinero</h2>
  <form class="card" id="qf">
-  <label>Dinero que recibí (L)<input id="ing" type="number" min="0" step="0.01" inputmode="decimal" required></label>
-  <label>Aparto para comida, transporte y otros (L)<input id="apart" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+  <label>Dinero que recibí (L)<input id="ing" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
+  <label>Aparto para comida, transporte y otros (L)<input id="apart" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
   <button class="pri">Repartir mi dinero</button>
  </form>
+ <h2>Tu asesor</h2><div class="card" id="consejo"></div>
 </section>
 <section id="pagos" hidden>
  <h2>Mis deudas y pagos</h2><div class="card">Que tu iPhone te avise un día antes de cada pago.<div class="acts"><button type="button" class="pri" id="ics">Agregar al calendario</button></div></div><div id="lista"></div>
  <h2 id="ft">Agregar pago</h2>
  <form class="card" id="form">
   <label>Nombre<input id="nombre" required maxlength="40"></label>
-  <label>Monto de cada pago (L)<input id="monto" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+  <label>Monto de cada pago (L)<input id="monto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
   <label>Próxima fecha de pago<input id="vence" type="date" required></label>
   <label>Se repite<select id="freq"><option value="mes">Cada mes</option><option value="quin">Cada quincena</option><option value="una">Una sola vez</option></select></label>
   <label>Si es a plazos: ¿cuántos pagos en total? (vacío si no termina)<input id="total" type="number" min="1" step="1" inputmode="numeric"></label>
@@ -130,7 +132,7 @@ nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px))
  <form class="card" id="mf" style="margin-top:10px">
   <label>Tipo<select id="mtipo"><option value="i">Ingreso (me entró)</option><option value="g">Gasto (salió)</option></select></label>
   <label>Descripción<input id="mdesc" required maxlength="40" placeholder="Ventas, comida, pasaje…"></label>
-  <label>Monto (L)<input id="mmonto" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+  <label>Monto (L)<input id="mmonto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
   <label>Fecha (vacía = hoy)<input id="mfecha" type="date"></label>
   <button class="pri">Anotar</button>
  </form>
@@ -138,7 +140,7 @@ nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px))
  <div id="fijos"></div>
  <form class="card" id="ff">
   <label>Gasto que haces a diario<input id="fdesc" required maxlength="40" placeholder="Almuerzo, pasaje, gasolina…"></label>
-  <label>Monto por día (L)<input id="fmonto" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+  <label>Monto por día (L)<input id="fmonto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
   <button class="pri">Agregar gasto diario</button>
  </form>
  <h2>Movimientos</h2><div id="movs"></div>
@@ -161,6 +163,14 @@ const $=id=>document.getElementById(id),BASE="mispagos2";
 let KEY=BASE;
 const vacio=()=>({pagos:[],historial:[],q:null});
 let S=vacio(),edit=null,arm=null,tt;
+const num=id=>+$(id).value.replace(/,/g,"")||0;
+function miles(v){const [e,...d]=String(v).replace(/[^\d.]/g,"").split(".");return e.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(d.length?"."+d.join("").slice(0,2):"")}
+document.addEventListener("beforeinput",e=>{if(e.target.matches("[data-dinero]")&&e.data===","){e.preventDefault();e.target.setRangeText(".",e.target.selectionStart,e.target.selectionEnd,"end");e.target.dispatchEvent(new Event("input",{bubbles:true}))}});
+document.addEventListener("input",e=>{const i=e.target;if(!i.matches("[data-dinero]"))return;
+ const antes=i.value.slice(0,i.selectionStart).replace(/[^\d.]/g,"").length;i.value=miles(i.value);
+ let p=0,n=0;while(p<i.value.length&&n<antes){if(i.value[p]!==",")n++;p++}i.setSelectionRange(p,p);
+ i.setCustomValidity(["monto","mmonto","fmonto"].includes(i.id)&&!(num(i.id)>0)?"Escribe un monto mayor que cero.":"");
+});
 const L=n=>"L "+Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const hoy=()=>iso(new Date()),date=s=>new Date(s+"T12:00");
@@ -221,7 +231,7 @@ function asesor(){
  if(!S.pagos.length){box.textContent="Agrega tus deudas en Pagos y te digo por cuál empezar.";return}
  const atr=cuotas(-1).filter(c=>c.f);
  if(atr.length)box.append(el("p","Tienes "+atr.length+" pago(s) atrasado(s) por "+L(atr.reduce((n,c)=>n+c.x.monto,0))+". Empieza por ahí.","Atrasado"));
- if(!S.q){box.append(el("div","Escribe abajo cuánto recibiste y armo tu plan."));return}
+ if(!S.q){box.append(el("div","Escribe arriba cuánto recibiste y armo tu plan."));return}
  const gastado=S.historial.filter(h=>h.fecha>=S.q.fecha).reduce((n,h)=>n+h.monto,0);
  let libre=S.q.ing-S.q.apart-gastado;
  const orden=cuotas(15).sort((a,b)=>(b.f&&days(b.f)<0)-(a.f&&days(a.f)<0)||a.x.prio-b.x.prio||(a.f||"9999").localeCompare(b.f||"9999"));
@@ -233,9 +243,9 @@ function asesor(){
  else if(no.length)msg="Te quedan "+L(libre)+". Te faltan "+L(no.reduce((n,c)=>n+c.x.monto,0)-libre)+". Llama antes del vencimiento y pide prórroga o haz un abono, y evita deudas nuevas.";
  else msg="Te quedan "+L(libre)+" libres."+(libre>0?" Guarda al menos "+L(Math.floor(libre*.2))+" para imprevistos.":"");
  box.append(el("div",msg));
- box.append(el("div",null,"acts"));box.lastChild.append(btn("Copiar resumen para Claude",async()=>{
-  const t="Aconséjame con mis pagos. Recibí "+L(S.q.ing)+", aparto "+L(S.q.apart)+". Pendiente: "+cuotas(30).map(c=>c.x.nombre+" "+L(c.x.monto)+(c.f?" vence "+c.f:"")).join("; ");
-  try{await navigator.clipboard.writeText(t);toast("Copiado. Pégalo en el chat de Claude.")}catch(e){toast("No se pudo copiar.")}
+ box.append(el("div",null,"acts"));box.lastChild.append(btn("Copiar resumen",async()=>{
+  const t="Resumen de mis pagos. Recibí "+L(S.q.ing)+", aparto "+L(S.q.apart)+". Pendiente: "+cuotas(30).map(c=>c.x.nombre+" "+L(c.x.monto)+(c.f?" vence "+c.f:"")).join("; ");
+  try{await navigator.clipboard.writeText(t);toast("Resumen copiado.")}catch(e){toast("No se pudo copiar.")}
  }));
 }
 function fila(t,m,sub){const c=el("div",null,"card"),r=el("div",null,"row");r.append(el("b",t),el("b",L(m)));c.append(r,el("small",sub));return c}
@@ -257,7 +267,7 @@ function render(){
    if(cerca(x))a.append(btn("Ya pagué",()=>pagar(x),"pri"));
    else a.append(btn(arm==="ad"+x.id?"Confirmar adelanto de "+L(x.monto):"Adelantar cuota",()=>{if(arm==="ad"+x.id){arm=null;pagar(x)}else{arm="ad"+x.id;render()}}));
   }
-  a.append(btn("Editar",()=>{edit=x.id;for(const k of ["nombre","monto","vence","freq","prio"])$(k).value=x[k];$("total").value=x.total||"";$("hechas").value=x.hechas||"";$("ft").textContent="Editar pago";$("cancel").hidden=false;$("form").scrollIntoView({behavior:"smooth"})}));
+  a.append(btn("Editar",()=>{edit=x.id;for(const k of ["nombre","monto","vence","freq","prio"])$(k).value=k==="monto"?miles(x[k]):x[k];$("total").value=x.total||"";$("hechas").value=x.hechas||"";$("ft").textContent="Editar pago";$("cancel").hidden=false;$("form").scrollIntoView({behavior:"smooth"})}));
   a.append(btn(arm===x.id?"Confirmar borrado":"Borrar",()=>{if(arm===x.id){S.pagos=S.pagos.filter(p=>p!==x);arm=null;save()}else{arm=x.id;render()}}));
   c.append(a);list.append(c);
  }
@@ -304,8 +314,8 @@ function resumen(){
 }
 $("mf").onsubmit=e=>{e.preventDefault();const tipo=$("mtipo").value,fecha=$("mfecha").value||hoy();
  if(fecha>hoy()){toast("Esa fecha todavía no llega.");return}
- (S.mov=S.mov||[]).unshift({id:"m"+Date.now(),tipo,desc:$("mdesc").value.trim(),monto:+$("mmonto").value,fecha});$("mf").reset();$("mtipo").value=tipo;save();toast(tipo==="i"?"Ingreso anotado":"Gasto anotado")};
-$("ff").onsubmit=e=>{e.preventDefault();(S.fijos=S.fijos||[]).push({id:"f"+Date.now(),desc:$("fdesc").value.trim(),monto:+$("fmonto").value});$("ff").reset();save()};
+ (S.mov=S.mov||[]).unshift({id:"m"+Date.now(),tipo,desc:$("mdesc").value.trim(),monto:num("mmonto"),fecha});$("mf").reset();$("mtipo").value=tipo;save();toast(tipo==="i"?"Ingreso anotado":"Gasto anotado")};
+$("ff").onsubmit=e=>{e.preventDefault();(S.fijos=S.fijos||[]).push({id:"f"+Date.now(),desc:$("fdesc").value.trim(),monto:num("fmonto")});$("ff").reset();save()};
 for(const x of $("seg").children)x.onclick=()=>{per=x.dataset.p;salto=0;for(const y of $("seg").children)y.classList.toggle("on",y===x);render()};
 $("ant").onclick=()=>{salto--;render()};$("sigp").onclick=()=>{if(salto<0){salto++;render()}};
 $("ics").onclick=()=>{
@@ -321,12 +331,12 @@ function reset(){edit=null;$("form").reset();$("ft").textContent="Agregar pago";
 $("cancel").onclick=reset;
 $("form").onsubmit=e=>{e.preventDefault();
  const old=S.pagos.find(p=>p.id===edit),vence=$("vence").value;
- const d={...(old||{id:"p"+Date.now()}),nombre:$("nombre").value.trim(),monto:+$("monto").value,vence,dia:old&&old.vence===vence&&old.dia?old.dia:+vence.slice(8),freq:$("freq").value,total:+$("total").value||0,hechas:+$("hechas").value||0,prio:+$("prio").value,fin:false};
+ const d={...(old||{id:"p"+Date.now()}),nombre:$("nombre").value.trim(),monto:num("monto"),vence,dia:old&&old.vence===vence&&old.dia?old.dia:+vence.slice(8),freq:$("freq").value,total:+$("total").value||0,hechas:+$("hechas").value||0,prio:+$("prio").value,fin:false};
  if(old)S.pagos[S.pagos.indexOf(old)]=d;else S.pagos.push(d);
  reset();save();toast("Guardado");
 };
-$("qf").onsubmit=e=>{e.preventDefault();S.q={ing:+$("ing").value,apart:+$("apart").value,fecha:hoy()};save()};
-function fill(){$("ing").value=S.q?S.q.ing:"";$("apart").value=S.q?S.q.apart:""}
+$("qf").onsubmit=e=>{e.preventDefault();S.q={ing:num("ing"),apart:num("apart"),fecha:hoy()};save()};
+function fill(){$("ing").value=S.q?miles(S.q.ing):"";$("apart").value=S.q?miles(S.q.apart):""}
 $("exp").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="mis-pagos-copia.json";a.click()};
 $("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.pagos)||!Array.isArray(d.historial))throw 0;S=d;fill();save();toast("Copia restaurada")}catch(x){toast("Ese archivo no es una copia válida.")}e.target.value=""};
 $("borrar").onclick=()=>{if($("borrar").dataset.ok){S=vacio();fill();save();delete $("borrar").dataset.ok;$("borrar").textContent="Borrar todos mis datos";toast("Datos borrados")}else{$("borrar").dataset.ok=1;$("borrar").textContent="Toca otra vez para borrar todo"}};
@@ -359,7 +369,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-29.6";
+const VERSION="2026-12-29.7";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
