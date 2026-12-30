@@ -82,8 +82,9 @@ nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px))
 <div id="login">
  <img src="icono.png" alt="" onerror="this.hidden=true"><h2 id="ltit">Inicia sesión</h2>
  <form class="card" id="lf">
-  <label>Usuario<input id="lu" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" autocorrect="off"></label>
+  <label><span id="lulab">Usuario o correo</span><input id="lu" required minlength="3" maxlength="60" autocomplete="username" autocapitalize="none" autocorrect="off"></label>
   <div id="extra" hidden>
+   <label id="lmailw">Correo (opcional, para recuperar tu contraseña)<input id="lmail" type="email" autocomplete="email"></label>
    <label>Fecha de nacimiento<input id="lnac" type="date"></label>
    <label id="lpaisw">País<input id="lpais" maxlength="40" autocomplete="country-name"></label>
    <label id="lciuw">Ciudad<input id="lciu" maxlength="40" autocomplete="address-level2"></label>
@@ -94,7 +95,7 @@ nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px))
   <button type="button" id="lalt">Crear cuenta nueva</button>
   <button type="button" class="link" id="lolv">Olvidé mi contraseña</button>
  </form>
- <small>Tu cuenta y tus datos se guardan solo en este teléfono.</small>
+ <small>Tu cuenta y tus datos se guardan en internet. Entra desde cualquier teléfono.</small>
  <footer class="firma">Propiedad de <b>Nelson Mendoza</b><br>© 2026 · Todos los derechos reservados</footer>
 </div>
 <header hidden><div class="wrap"><img class="logo" src="icono.png" alt="" onerror="this.hidden=true"><div><span id="fecha"></span><h1 aria-label="Control de dinero"><span class="t1">Control de</span><span class="t2">Dinero</span></h1><div id="who">Modo sin cuenta</div></div></div></header>
@@ -149,7 +150,7 @@ nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px))
 </section>
 <section id="cuenta" hidden>
  <h2>Mi cuenta</h2>
- <div class="card"><b id="pnom"></b><br><small id="pdat"></small><div class="acts"><button type="button" id="salir">Cerrar sesión</button></div></div>
+ <div class="card"><b id="pnom"></b><br><small id="pdat"></small><br><small id="sync"></small><div class="acts"><button type="button" id="salir">Cerrar sesión</button></div></div>
  <h2>Respaldo</h2>
  <div class="card">Guarda una copia de tus datos o recupérala.<div class="acts"><button id="exp">Descargar copia</button></div><label>Restaurar copia<input id="imp" type="file" accept=".json,application/json"></label></div>
  <div class="card"><button id="borrar">Borrar todos mis datos</button></div>
@@ -186,10 +187,10 @@ function loadLocal(){
  }catch(e){}
  return vacio();
 }
-async function save(){
+let guardar=null;
+function save(){
  render();
- try{localStorage.setItem(KEY,JSON.stringify(S))}
- catch(e){toast("No se pudo guardar. Revisa tu conexión o sal del modo privado.")}
+ if(guardar)guardar().catch(()=>toast("No se pudo guardar en tu cuenta. Revisa tu conexión."));
 }
 const fin=x=>(x.total>0&&x.hechas>=x.total)||x.fin;
 function sig(f,freq,dia){
@@ -369,7 +370,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-29.7";
+const VERSION="2026-12-29.8";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
@@ -379,63 +380,91 @@ async function actualizar(){
  }catch(e){}
 }
 actualizar();document.addEventListener("visibilitychange",()=>{if(!document.hidden)actualizar()});
-/* Cuentas guardadas en este teléfono. La contraseña se guarda cifrada (PBKDF2). */
-const USERS="mp_users",SES="mp_ses";
-let modo="entrar";
-const leer=()=>{try{return JSON.parse(localStorage.getItem(USERS))||{}}catch(e){return{}}};
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-async function hash(pass,salt){
- const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveBits"]);
- return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:150000},k,256));
-}
-function entrar(id){
- const u=leer()[id];if(!u)return false;
- KEY=BASE+":"+id;S=loadLocal();
- $("login").hidden=true;for(const t of ["header","main","nav"])document.querySelector(t).hidden=false;
- $("who").textContent="Hola, "+u.nombre;$("pnom").textContent=u.nombre;
- const edad=Math.floor((Date.now()-date(u.nac))/31557600000);
- $("pdat").textContent=[edad+" años",u.ciudad,u.pais].filter(Boolean).join(" · ");
- fill();render();mover();return true;
-}
+/* Cuentas y datos en Firebase. Cada usuario solo puede leer lo suyo (reglas de Firestore). */
+const FB={apiKey:"AIzaSyCb52Qhmyx6hfGf-KtmQr_48Y_vRmhl274",authDomain:"mis-pagos-cf87a.firebaseapp.com",projectId:"mis-pagos-cf87a",storageBucket:"mis-pagos-cf87a.firebasestorage.app",messagingSenderId:"367462902766",appId:"1:367462902766:web:98494607b63e3fd2767cff"};
+const DOMINIO="@mis-pagos-cf87a.firebaseapp.com";
+const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let modo="entrar",perfil=null,nuevoPerfil=null;
 function ver(m){
- modo=m;const nuevo=m==="crear",olv=m==="olvide";
- $("ltit").textContent=nuevo?"Crea tu cuenta":olv?"Cambia tu contraseña":"Inicia sesión";
- $("extra").hidden=m==="entrar";$("lpaisw").hidden=$("lciuw").hidden=!nuevo;
- $("lnac").required=nuevo||olv;$("lpais").required=$("lciu").required=nuevo;
- $("lplab").textContent=olv?"Contraseña nueva":"Contraseña";
- $("lgo").textContent=nuevo?"Crear cuenta":olv?"Guardar y entrar":"Entrar";
- $("lalt").textContent=m==="entrar"?"Crear cuenta nueva":"Ya tengo cuenta";$("lolv").hidden=m!=="entrar";
+ modo=m;const n=m==="crear";
+ $("ltit").textContent=n?"Crea tu cuenta":"Inicia sesión";
+ $("lulab").textContent=n?"Usuario (letras y números, sin espacios)":"Usuario o correo";
+ $("extra").hidden=!n;$("lnac").required=$("lpais").required=$("lciu").required=n;
+ $("lgo").textContent=n?"Crear cuenta":"Entrar";
+ $("lalt").textContent=n?"Ya tengo cuenta":"Crear cuenta nueva";$("lolv").hidden=n;
 }
-$("lalt").onclick=()=>ver(modo==="entrar"?"crear":"entrar");
-$("lolv").onclick=()=>ver("olvide");
-$("lf").onsubmit=async e=>{
- e.preventDefault();$("lgo").disabled=true;
+function mostrar(si){$("login").hidden=si;for(const t of ["header","main","nav"])document.querySelector(t).hidden=!si}
+function pintarPerfil(){
+ $("who").textContent="Hola, "+perfil.nombre;$("pnom").textContent=perfil.nombre;
+ const edad=perfil.nac?Math.floor((Date.now()-date(perfil.nac))/31557600000)+" años":"";
+ $("pdat").textContent=[edad,perfil.ciudad,perfil.pais].filter(Boolean).join(" · ");
+}
+/* datos que ya estaban en este teléfono, para pasarlos a la cuenta nueva */
+function datosLocales(id){
+ if(lee("mp_migrado"))return null;
+ const users=Object.keys(lee("mp_users")||{});
+ const k=users.includes(id)?id:users.length===1?users[0]:null;
+ if(k)return lee(BASE+":"+k);
+ if(users.length)return null;
+ KEY=BASE;const d=loadLocal();return d.pagos.length?d:null;
+}
+ver(lee("mp_users")?"crear":"entrar");
+if(lee("mp_users")&&!lee("mp_migrado"))setTimeout(()=>toast("Ahora tu cuenta se guarda en internet. Créala de nuevo y tus datos pasan solos."),400);
+$("lgo").disabled=true;
+(async()=>{
  try{
-  const nombre=$("lu").value.trim(),id=nombre.toLowerCase(),pass=$("lp").value,all=leer(),u=Object.hasOwn(all,id)?all[id]:null;
-  if(modo==="entrar"){
-   if(!u||u.hash!==await hash(pass,u.salt)){toast("Usuario o contraseña incorrectos.");return}
-  }else{
-   if(modo==="crear"&&u){toast("Ese usuario ya existe.");return}
-   if(modo==="olvide"&&(!u||u.nac!==$("lnac").value)){toast("El usuario y la fecha de nacimiento no coinciden.");return}
-   if($("lnac").value>=hoy()){toast("Revisa tu fecha de nacimiento.");return}
-   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
-   const primero=!Object.keys(all).length;
-   all[id]={...(u||{nombre,nac:$("lnac").value,pais:$("lpais").value.trim(),ciudad:$("lciu").value.trim()}),salt,hash:await hash(pass,salt)};
-   /* la primera cuenta hereda los pagos que ya estaban guardados */
-   if(modo==="crear"&&primero){KEY=BASE;localStorage.setItem(BASE+":"+id,JSON.stringify(loadLocal()));localStorage.removeItem(BASE);localStorage.removeItem("pagos")}
-   localStorage.setItem(USERS,JSON.stringify(all));
-  }
-  localStorage.removeItem(SES);sessionStorage.removeItem(SES);
-  ($("lrec").checked?localStorage:sessionStorage).setItem(SES,id);
-  $("lf").reset();ver("entrar");entrar(id);
- }catch(x){toast("No se pudo. Sal del modo privado e intenta otra vez.")}
- finally{$("lgo").disabled=false}
-};
-$("salir").onclick=()=>{try{localStorage.removeItem(SES);sessionStorage.removeItem(SES)}catch(e){}location.reload()};
-try{
- const id=localStorage.getItem(SES)||sessionStorage.getItem(SES);
- if(!(id&&entrar(id)))ver(Object.keys(leer()).length?"entrar":"crear");
-}catch(e){ver("crear")}
+  const base="https://www.gstatic.com/firebasejs/10.14.1/firebase-";
+  const [A,B,F]=await Promise.all(["app","auth","firestore"].map(n=>import(base+n+".js")));
+  const app=A.initializeApp(FB),auth=B.getAuth(app);
+  let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){db=F.getFirestore(app)}
+  const fallo=e=>toast({"auth/email-already-in-use":"Ese usuario o correo ya tiene cuenta.","auth/invalid-credential":"Usuario o contraseña incorrectos.","auth/invalid-email":"Revisa el usuario o correo.","auth/weak-password":"Usa al menos 6 caracteres.","auth/too-many-requests":"Demasiados intentos. Espera un momento.","auth/network-request-failed":"Sin conexión a internet."}[e&&e.code]||"No se pudo. Revisa tu conexión.");
+  const correo=v=>v.includes("@")?v:v.toLowerCase()+DOMINIO;
+  $("lalt").onclick=()=>ver(modo==="entrar"?"crear":"entrar");
+  $("lolv").onclick=()=>{const v=$("lu").value.trim();
+   if(!v.includes("@")){toast("Escribe tu correo arriba. Las cuentas sin correo no se pueden recuperar.");return}
+   B.sendPasswordResetEmail(auth,v).then(()=>toast("Si ese correo tiene cuenta, te llegará un enlace.")).catch(fallo)};
+  $("lf").onsubmit=async e=>{
+   e.preventDefault();$("lgo").disabled=true;
+   try{
+    const v=$("lu").value.trim(),pass=$("lp").value;
+    await B.setPersistence(auth,$("lrec").checked?B.indexedDBLocalPersistence:B.browserSessionPersistence);
+    if(modo==="entrar")await B.signInWithEmailAndPassword(auth,correo(v),pass);
+    else{
+     if(!/^[A-Za-z0-9._-]{3,24}$/.test(v)||/^\.|\.$|\.\./.test(v)){toast("El usuario lleva de 3 a 24 letras o números, sin espacios.");return}
+     if($("lnac").value>=hoy()){toast("Revisa tu fecha de nacimiento.");return}
+     nuevoPerfil={nombre:v,nac:$("lnac").value,pais:$("lpais").value.trim(),ciudad:$("lciu").value.trim()};
+     await B.createUserWithEmailAndPassword(auth,$("lmail").value.trim()||correo(v),pass);
+    }
+    $("lf").reset();
+   }catch(x){nuevoPerfil=null;fallo(x)}
+   finally{$("lgo").disabled=false}
+  };
+  $("salir").onclick=()=>B.signOut(auth).then(()=>location.reload()).catch(fallo);
+  let parar=null;
+  B.onAuthStateChanged(auth,u=>{
+   if(parar){parar();parar=null}
+   guardar=null;
+   if(!u){mostrar(false);$("lgo").disabled=false;return}
+   const ref=F.doc(db,"users",u.uid);let listo=false,creando=false;
+   const escribir=()=>F.setDoc(ref,{perfil,json:JSON.stringify(S)});
+   parar=F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+    $("sync").textContent=snap.metadata.hasPendingWrites||snap.metadata.fromCache?"Pendiente de sincronizar":"Sincronizado ✓";
+    if(snap.exists()){
+     const d=snap.data(),igual=listo&&d.json===JSON.stringify(S);
+     perfil=d.perfil;if(!igual)S=JSON.parse(d.json);
+     guardar=escribir;pintarPerfil();
+     if(!listo){listo=true;mostrar(true);fill();render();mover()}
+     else if(!igual){if(!document.activeElement.matches("input"))fill();render()}
+    }else if(!snap.metadata.fromCache&&!creando){
+     creando=true;
+     const nombre=(u.email||"").split("@")[0],p=nuevoPerfil||{nombre,nac:"",pais:"",ciudad:""};
+     const local=datosLocales(p.nombre.toLowerCase());
+     F.setDoc(ref,{perfil:p,json:JSON.stringify(local||vacio())}).then(()=>{if(local)localStorage.setItem("mp_migrado","1")}).catch(fallo);
+    }
+   },fallo);
+  });
+ }catch(e){toast("No se pudo conectar. Revisa tu internet y vuelve a abrir la app.")}
+})();
 </script>
 </body>
 </html>
