@@ -43,7 +43,7 @@ small,.mute{color:var(--mute)}
 button,input,select{font:inherit;font-size:16px;color:var(--txt);border:1px solid var(--line);background:#222226;padding:12px 16px;border-radius:14px}
 input,select{width:100%;margin-top:6px;background:#0d0d0f}
 input[type=checkbox]{width:22px;height:22px;margin:0;flex:none;accent-color:#ff453a}label.check{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:14px}
-.mas{margin-bottom:12px}.mas summary{font-size:14px;margin-bottom:10px}.ancho{width:100%}#aviso{border:1px solid #ff453a}
+.mas{margin-bottom:12px}.mas summary{font-size:14px;margin-bottom:10px}.ancho{width:100%}#lista{margin-top:10px}#aviso{border:1px solid #ff453a}
 button{position:relative;overflow:hidden;cursor:pointer;font-weight:600;touch-action:manipulation;transition:transform .2s}button:active{transform:scale(.96)}
 .pri{background:var(--grad);border-color:transparent}
 label{display:block;margin-bottom:12px;font-size:13px;color:var(--mute)}:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -117,6 +117,8 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
 </section>
 <section id="pagos" hidden>
  <h2>Mis pagos</h2>
+ <div class="seg" id="vista"><button type="button" data-v="pend" class="on">Pendientes</button><button type="button" data-v="hechos">Pagados</button></div>
+ <div id="pend">
  <button type="button" class="pri ancho" id="nuevo">+ Agregar pago</button>
  <form class="card" id="form" hidden>
   <b id="ft">Agregar pago</b><br><br>
@@ -133,8 +135,9 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
  </form>
  <div id="lista"></div>
  <div class="card"><small>¿Quieres que tu iPhone te avise un día antes?</small><div class="acts"><button type="button" id="ics">Agregar al calendario</button></div></div>
+ </div>
+ <div id="hechos" hidden></div>
 </section>
-<section id="historial" hidden><h2>Aún no pagados</h2><div id="porhacer"></div><h2>Ya pagados</h2><div id="hechos"></div></section>
 <section id="resumen" hidden>
  <h2>Mi dinero</h2>
  <div class="seg" id="seg"><button type="button" data-p="dia">Día</button><button type="button" data-p="sem">Semana</button><button type="button" data-p="quin">Quincena</button><button type="button" data-p="mes" class="on">Mes</button></div>
@@ -162,8 +165,7 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
  <div class="card">☁️ <b>Respaldo automático</b><br><small>Cada cambio se guarda solo en tu cuenta. Si no hay internet, se sube cuando vuelva la conexión y abras la app.</small></div>
  <h2>Cómo funciona</h2>
  <details class="card"><summary>Inicio</summary><p>Muestra lo que falta pagar en los próximos 30 días y lo atrasado. Si un pago está atrasado o vence en 3 días o menos, sale un recordatorio arriba. El asesor usa lo que anotas en Dinero para decirte qué pagar primero.</p></details>
- <details class="card"><summary>Pagos</summary><p>Toca «Agregar pago» y pon nombre, monto y fecha. Si es a plazos, abre «Más opciones» y pon cuántas cuotas son. Toca «Ya pagué» cuando la canceles.</p></details>
- <details class="card"><summary>Historial</summary><p>Lo pendiente y lo que ya pagaste. Si te equivocas, puedes deshacer el último pago de cada deuda.</p></details>
+ <details class="card"><summary>Pagos</summary><p>Toca «Agregar pago» y pon nombre, monto y fecha. Si es a plazos, abre «Más opciones» y pon cuántas cuotas son. Toca «Ya pagué» cuando la canceles, o «Abonar» si pagas solo una parte. En «Pagados» ves el historial y puedes deshacer el último.</p></details>
  <details class="card"><summary>Dinero</summary><p>Anota lo que entra y lo que gastas, y revisa por día, semana, quincena o mes. La descripción es opcional. Si un gasto es de todos los días, márcalo en «Más opciones» y después lo anotas con un toque.</p></details>
  <h2>Consejos para tu dinero</h2>
  <details class="card"><summary>Paga en orden</summary><p>Primero lo atrasado, luego lo que te cobra mora o te puede quitar algo, y después lo demás.</p></details>
@@ -194,7 +196,7 @@ document.addEventListener("beforeinput",e=>{if(e.target.matches("[data-dinero]")
 document.addEventListener("input",e=>{const i=e.target;if(!i.matches("[data-dinero]"))return;
  const antes=i.value.slice(0,i.selectionStart).replace(/[^\d.]/g,"").length;i.value=miles(i.value);
  let p=0,n=0;while(p<i.value.length&&n<antes){if(i.value[p]!==",")n++;p++}i.setSelectionRange(p,p);
- i.setCustomValidity(["monto","mmonto","fmonto"].includes(i.id)&&!(num(i.id)>0)?"Escribe un monto mayor que cero.":"");
+ i.setCustomValidity(["monto","mmonto","amonto"].includes(i.id)&&!(num(i.id)>0)?"Escribe un monto mayor que cero.":"");
 });
 const L=n=>"L "+Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -227,23 +229,32 @@ function estado(x){
  return x.ultimo&&days(x.ultimo)>-20?"Aldia":"Pendiente";
 }
 const NOMBRE={Aldia:"Al día",Pronto:"Vence pronto"};
+const resta=x=>Math.max(0,Math.round((x.monto-(x.abonado||0))*100)/100);
 /* cuotas sin pagar hasta dentro de "lim" días, incluidas las atrasadas */
 function cuotas(lim){
  const out=[];
  for(const x of S.pagos){
   if(fin(x))continue;
-  if(!x.vence){out.push({x,f:""});continue}
+  if(!x.vence){out.push({x,f:"",m:resta(x)});continue}
   let f=x.vence,n=0;const max=x.total>0?x.total-x.hechas:24;
-  while(n<max&&days(f)<=lim){out.push({x,f});n++;if(x.freq==="una")break;f=sig(f,x.freq,x.dia)}
+  while(n<max&&days(f)<=lim){out.push({x,f,m:n?x.monto:resta(x)});n++;if(x.freq==="una")break;f=sig(f,x.freq,x.dia)}
  }
  return out.sort((a,b)=>(a.f||"9999").localeCompare(b.f||"9999")||a.x.prio-b.x.prio);
 }
 /* "Ya pagué" solo si está atrasado, es de este mes o vence en 15 días o menos */
 const cerca=x=>!x.vence||days(x.vence)<=15||x.vence.slice(0,7)<=hoy().slice(0,7);
+const previo=x=>({vence:x.vence,hechas:x.hechas,ultimo:x.ultimo||"",fin:!!x.fin,abonado:x.abonado||0});
+function abonar(x,v){
+ abono=null;
+ if(v>=resta(x)){pagar(x);return}
+ S.historial.unshift({id:"h"+Date.now(),pid:x.id,nombre:x.nombre,monto:v,fecha:hoy(),vence:x.vence,abono:true,prev:previo(x)});
+ x.abonado=(x.abonado||0)+v;save();toast("Abono anotado. Te faltan "+L(resta(x)));
+}
+let abono=null;
 function pagar(x){
  const adelanto=!cerca(x);
- S.historial.unshift({id:"h"+Date.now(),pid:x.id,nombre:x.nombre,monto:x.monto,fecha:hoy(),vence:x.vence,adelanto,prev:{vence:x.vence,hechas:x.hechas,ultimo:x.ultimo||"",fin:!!x.fin}});
- x.hechas++;x.ultimo=hoy();
+ S.historial.unshift({id:"h"+Date.now(),pid:x.id,nombre:x.nombre,monto:resta(x),fecha:hoy(),vence:x.vence,adelanto,prev:previo(x)});
+ x.abonado=0;x.hechas++;x.ultimo=hoy();
  if(x.freq==="una")x.fin=true;else if(x.vence)x.vence=sig(x.vence,x.freq,x.dia);
  save();toast((adelanto?"Adelanto registrado: ":"Pago registrado: ")+x.nombre);
 }
@@ -255,7 +266,7 @@ function asesor(){
  const box=$("consejo");box.textContent="";
  if(!S.pagos.length){box.textContent="Agrega tus deudas en Pagos y te digo por cuál empezar.";return}
  const atr=cuotas(-1).filter(c=>c.f);
- if(atr.length)box.append(el("p","Tienes "+atr.length+" pago(s) atrasado(s) por "+L(atr.reduce((n,c)=>n+c.x.monto,0))+". Empieza por ahí.","Atrasado"));
+ if(atr.length)box.append(el("p","Tienes "+atr.length+" pago(s) atrasado(s) por "+L(atr.reduce((n,c)=>n+c.m,0))+". Empieza por ahí.","Atrasado"));
  const mov=S.mov||[];
  if(!mov.some(m=>m.tipo==="i")){box.append(el("div","Anota en Dinero lo que te entró y te digo qué pagar primero."));return}
  const desde=mov.reduce((a,m)=>m.fecha<a?m.fecha:a,hoy());
@@ -263,10 +274,10 @@ function asesor(){
  box.append(el("p","Tienes disponible: "+L(libre)));
  if(libre<0){box.append(el("div","Has gastado más de lo que anotaste que entró. Frena gastos no urgentes."));return}
  const orden=cuotas(15).sort((a,b)=>(b.f&&days(b.f)<0)-(a.f&&days(a.f)<0)||a.x.prio-b.x.prio||(a.f||"9999").localeCompare(b.f||"9999"));
- const si=[],no=[];for(const c of orden){if(c.x.monto<=libre){si.push(c);libre-=c.x.monto}else no.push(c)}
- const grupo=(t,a)=>{if(!a.length)return;box.append(el("b",t));const u=el("ul");for(const c of a)u.append(el("li",c.x.nombre+": "+L(c.x.monto)+(c.f?" ("+nice(c.f)+")":"")));box.append(u)};
+ const si=[],no=[];for(const c of orden){if(c.m<=libre){si.push(c);libre-=c.m}else no.push(c)}
+ const grupo=(t,a)=>{if(!a.length)return;box.append(el("b",t));const u=el("ul");for(const c of a)u.append(el("li",c.x.nombre+": "+L(c.m)+(c.f?" ("+nice(c.f)+")":"")));box.append(u)};
  grupo("Paga en este orden",si);grupo("No te alcanza para",no);
- box.append(el("div",no.length?"Te faltan "+L(no.reduce((n,c)=>n+c.x.monto,0)-libre)+". Pide prórroga o haz un abono antes de la fecha.":"Te quedan "+L(libre)+" libres."+(libre>0?" Guarda al menos "+L(Math.floor(libre*.2))+" para imprevistos.":"")));
+ box.append(el("div",no.length?"Te faltan "+L(no.reduce((n,c)=>n+c.m,0)-libre)+". Pide prórroga o haz un abono antes de la fecha.":"Te quedan "+L(libre)+" libres."+(libre>0?" Guarda al menos "+L(Math.floor(libre*.2))+" para imprevistos.":"")));
 }
 /* recordatorio: atrasados y los que vencen en 3 días o menos */
 function recordar(){
@@ -274,37 +285,42 @@ function recordar(){
  box.textContent="";box.hidden=!urge.length;if(!urge.length)return;
  box.append(el("b","🔔 Recordatorio de pago"));
  for(const x of urge){const d=days(x.vence),r=el("div",null,"acts");
-  r.append(el("div",x.nombre+": "+L(x.monto)+" · "+(d<0?"atrasado "+-d+(d===-1?" día":" días"):d===0?"vence hoy":d===1?"vence mañana":"vence en "+d+" días"),d<0?"Atrasado":""),btn("Ya pagué",()=>pagar(x),"pri"));box.append(r)}
+  r.append(el("div",x.nombre+": "+L(resta(x))+" · "+(d<0?"atrasado "+-d+(d===-1?" día":" días"):d===0?"vence hoy":d===1?"vence mañana":"vence en "+d+" días"),d<0?"Atrasado":""),btn("Ya pagué",()=>pagar(x),"pri"));box.append(r)}
 }
 function fila(t,m,sub){const c=el("div",null,"card"),r=el("div",null,"row");r.append(el("b",t),el("b",L(m)));c.append(r,el("small",sub));return c}
 function render(){
- const prox=cuotas(30),falta=prox.reduce((n,c)=>n+c.x.monto,0),mes=S.historial.filter(h=>h.fecha.slice(0,7)===hoy().slice(0,7)).reduce((n,h)=>n+h.monto,0);
+ const prox=cuotas(30),falta=prox.reduce((n,c)=>n+c.m,0),mes=S.historial.filter(h=>h.fecha.slice(0,7)===hoy().slice(0,7)).reduce((n,h)=>n+h.monto,0);
  $("falta").textContent=L(falta);
  const pct=mes+falta?Math.round(mes/(mes+falta)*100):0;$("avance").style.width=pct+"%";$("avtxt").textContent="Llevas "+pct+"% cubierto";
- $("kA").textContent=L(cuotas(-1).filter(c=>c.f).reduce((n,c)=>n+c.x.monto,0));$("kP").textContent=L(mes);
- $("kD").textContent=L(S.pagos.filter(x=>x.total>0&&!fin(x)).reduce((n,x)=>n+(x.total-x.hechas)*x.monto,0));
+ $("kA").textContent=L(cuotas(-1).filter(c=>c.f).reduce((n,c)=>n+c.m,0));$("kP").textContent=L(mes);
+ $("kD").textContent=L(S.pagos.filter(x=>x.total>0&&!fin(x)).reduce((n,x)=>n+(x.total-x.hechas)*x.monto-(x.abonado||0),0));
  recordar();asesor();resumen();
  const list=$("lista");list.textContent="";
  for(const x of [...S.pagos].sort((a,b)=>fin(a)-fin(b)||(a.vence||"9999").localeCompare(b.vence||"9999"))){
   const e=estado(x),c=fila(x.nombre,x.monto,fin(x)?"Completado":x.vence?"Próximo pago: "+nice(x.vence):"Sin fecha: toca Editar para ponerla");
   c.append(el("br"),el("span",NOMBRE[e]||e,"tag "+e));
   if(x.total>0){const b=el("div",null,"bar"),i=el("i");i.style.width=Math.min(100,x.hechas/x.total*100)+"%";b.append(i);
-   c.append(b,el("small","Cuota "+x.hechas+" de "+x.total+" · te faltan "+L(Math.max(0,x.total-x.hechas)*x.monto)))}
+   c.append(b,el("small","Cuota "+x.hechas+" de "+x.total+" · te faltan "+L(Math.max(0,(x.total-x.hechas)*x.monto-(x.abonado||0)))))}
+  if(x.abonado>0&&!fin(x))c.append(el("br"),el("small","Abonaste "+L(x.abonado)+" · de esta cuota faltan "+L(resta(x))));
   const a=el("div",null,"acts");
   if(!fin(x)){
    if(cerca(x))a.append(btn("Ya pagué",()=>pagar(x),"pri"));
-   else a.append(btn(arm==="ad"+x.id?"Confirmar adelanto de "+L(x.monto):"Adelantar cuota",()=>{if(arm==="ad"+x.id){arm=null;pagar(x)}else{arm="ad"+x.id;render()}}));
+   else a.append(btn(arm==="ad"+x.id?"Confirmar adelanto de "+L(resta(x)):"Adelantar cuota",()=>{if(arm==="ad"+x.id){arm=null;pagar(x)}else{arm="ad"+x.id;render()}}));
   }
+  if(!fin(x))a.append(btn("Abonar",()=>{abono=abono===x.id?null:x.id;render();if(abono)$("amonto").focus()}));
   a.append(btn("Editar",()=>{edit=x.id;for(const k of ["nombre","monto","vence","freq","prio"])$(k).value=k==="monto"?miles(x[k]):x[k];$("total").value=x.total||"";$("hechas").value=x.hechas||"";$("ft").textContent="Editar pago";abrir(true);$("form").scrollIntoView({behavior:"smooth"})}));
   a.append(btn(arm===x.id?"Confirmar borrado":"Borrar",()=>{if(arm===x.id){S.pagos=S.pagos.filter(p=>p!==x);arm=null;save()}else{arm=x.id;render()}}));
-  c.append(a);list.append(c);
+  c.append(a);
+  if(abono===x.id&&!fin(x)){
+   const f=el("form"),lab=el("label","¿Cuánto vas a abonar? (L)"),i=el("input"),ok=el("button","Guardar abono","pri ancho");
+   f.style.marginTop="12px";i.id="amonto";i.type="text";i.inputMode="decimal";i.autocomplete="off";i.required=true;i.dataset.dinero="";
+   lab.append(i);f.append(lab,ok);f.onsubmit=e=>{e.preventDefault();const v=num("amonto");document.activeElement.blur();abonar(x,v)};c.append(f);
+  }
+  list.append(c);
  }
  if(!S.pagos.length)list.append(el("div","Todavía no hay pagos. Toca «+ Agregar pago».","card"));
- const pend=$("porhacer");pend.textContent="";
- for(const c of prox)pend.append(fila(c.x.nombre,c.x.monto,!c.f?"Sin fecha":days(c.f)<0?"Atrasado desde "+nice(c.f):"Vence "+nice(c.f)));
- if(!prox.length)pend.append(el("div","Nada pendiente en los próximos 30 días.","card"));
  const ok=$("hechos");ok.textContent="";
- S.historial.forEach(h=>{const c=fila(h.nombre,h.monto,(h.adelanto?"ADELANTO · ":"")+"Pagado el "+nice(h.fecha)+(h.vence?" · vencía "+nice(h.vence):""));
+ S.historial.forEach(h=>{const c=fila(h.nombre,h.monto,(h.abono?"ABONO · ":h.adelanto?"ADELANTO · ":"")+"Pagado el "+nice(h.fecha)+(h.vence?" · vencía "+nice(h.vence):""));
   if(S.historial.find(i=>i.pid===h.pid)===h){const a=el("div",null,"acts");a.append(btn("Deshacer",()=>deshacer(h)));c.append(a)}ok.append(c)});
  if(!S.historial.length)ok.append(el("div","Aquí quedará cada pago que marques.","card"));
 }
@@ -322,14 +338,14 @@ function resumen(){
  const suma=l=>l.reduce((n,m)=>n+m.monto,0),ing=suma(q.filter(m=>m.tipo==="i")),gas=suma(q.filter(m=>m.tipo==="g")),pag=suma(S.historial.filter(p=>en(p.fecha)));
  $("ptit").textContent=t;$("queda").textContent=L(ing-gas-pag);$("qdet").textContent="Entró "+L(ing)+" · Gastos "+L(gas)+" · Cuotas "+L(pag);$("sigp").disabled=salto>=0;
  const box=$("movs");box.textContent="";
- for(const m of q){const c=fila(m.desc,m.monto,(m.tipo==="i"?"Ingreso":"Gasto")+" · "+nice(m.fecha));c.classList.add(m.tipo==="i"?"entra":"sale");const ac=el("div",null,"acts");ac.append(btn("Quitar",()=>{S.mov=S.mov.filter(i=>i!==m);save()}));c.append(ac);box.append(c)}
+ for(const m of q){const c=fila(m.desc,m.monto,(m.tipo==="i"?"Ingreso":"Gasto")+" · "+nice(m.fecha));c.classList.add(m.tipo==="i"?"entra":"sale");const ac=el("div",null,"acts");ac.append(btn(arm==="q"+m.id?"Confirmar quitar":"Quitar",()=>{if(arm==="q"+m.id){arm=null;S.mov=S.mov.filter(i=>i!==m);save()}else{arm="q"+m.id;render()}}));c.append(ac);box.append(c)}
  if(!q.length)box.append(el("div","Nada anotado en este periodo.","card"));
  const fx=$("fijos"),fijos=S.fijos||[];fx.textContent="";let falta=0;
  for(const f of fijos){
   const hecho=mov.some(m=>m.fid===f.id&&m.fecha===hoy());if(!hecho)falta+=f.monto;
   const c=fila(f.desc,f.monto,hecho?"Ya anotado hoy ✓":"Pendiente hoy"),ac=el("div",null,"acts");
   if(!hecho)ac.append(btn("Lo gasté hoy",()=>{(S.mov=S.mov||[]).unshift({id:"m"+Date.now(),fid:f.id,tipo:"g",desc:f.desc,monto:f.monto,fecha:hoy()});save();toast("Gasto anotado")},"pri"));
-  ac.append(btn("Eliminar",()=>{S.fijos=S.fijos.filter(i=>i!==f);save()}));c.append(ac);fx.append(c);
+  ac.append(btn(arm==="e"+f.id?"Confirmar eliminar":"Eliminar",()=>{if(arm==="e"+f.id){arm=null;S.fijos=S.fijos.filter(i=>i!==f);save()}else{arm="e"+f.id;render()}}));c.append(ac);fx.append(c);
  }
  $("fijt").hidden=!fijos.length;
  if(fijos.length){const tot=suma(fijos);fx.prepend(el("div","Al día: "+L(tot)+" · En 30 días: "+L(tot*30)+" · Falta hoy: "+L(falta),"card"))}
@@ -356,12 +372,13 @@ $("mf").onsubmit=e=>{e.preventDefault();const fecha=$("mfecha").value||hoy(),mon
  (S.mov=S.mov||[]).unshift(m);$("mf").reset();$("masm").open=false;document.activeElement.blur();save();toast(tipo==="i"?"Ingreso anotado":"Gasto anotado")};
 for(const x of $("seg").children)x.onclick=()=>{per=x.dataset.p;salto=0;for(const y of $("seg").children)y.classList.toggle("on",y===x);render()};
 $("ant").onclick=()=>{salto--;render()};$("sigp").onclick=()=>{if(salto<0){salto++;render()}};
+for(const b of $("vista").children)b.onclick=()=>{for(const y of $("vista").children)y.classList.toggle("on",y===b);$("pend").hidden=b.dataset.v!=="pend";$("hechos").hidden=b.dataset.v!=="hechos"};
 $("ics").onclick=()=>{
  const list=cuotas(180).filter(c=>c.f&&days(c.f)>=0);
  if(!list.length){toast("Ponle fecha a tus pagos primero.");return}
  const ymd=s=>s.replace(/-/g,""),txt=t=>t.replace(/[\\;,]/g,"\\$&");
  const stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,"");
- const ev=list.map(c=>["BEGIN:VEVENT","UID:"+c.x.id+"-"+c.f+"@mispagos","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(c.f),"SUMMARY:"+txt("Pagar "+c.x.nombre+" "+L(c.x.monto)),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Pago","TRIGGER:-PT15H","END:VALARM","END:VEVENT"].join("\r\n"));
+ const ev=list.map(c=>["BEGIN:VEVENT","UID:"+c.x.id+"-"+c.f+"@mispagos","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(c.f),"SUMMARY:"+txt("Pagar "+c.x.nombre+" "+L(c.m)),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Pago","TRIGGER:-PT15H","END:VALARM","END:VEVENT"].join("\r\n"));
  const a=el("a");a.href=URL.createObjectURL(new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//mispagos//ES",...ev,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"}));
  a.download="mis-pagos.ics";document.body.append(a);a.click();a.remove();
 };
@@ -376,7 +393,7 @@ $("form").onsubmit=e=>{e.preventDefault();
  document.activeElement.blur();reset();save();toast("Guardado");
 };
 $("borrar").onclick=()=>{if($("borrar").dataset.ok){S=vacio();reset();save();delete $("borrar").dataset.ok;$("borrar").textContent="Borrar todos mis datos";toast("Datos borrados")}else{$("borrar").dataset.ok=1;$("borrar").textContent="Toca otra vez para borrar todo"}};
-for(const [id,t] of [["inicio","Inicio"],["pagos","Pagos"],["historial","Historial"],["resumen","Dinero"],["cuenta","Cuenta"]]){
+for(const [id,t] of [["inicio","Inicio"],["pagos","Pagos"],["resumen","Dinero"],["cuenta","Cuenta"]]){
  const b=btn(t,()=>{if(b.classList.contains("on"))return;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav button").forEach(n=>n.classList.toggle("on",n===b));scrollTo(0,0)},id==="inicio"?"on":"");
  document.querySelector("nav").append(b);
 }
@@ -413,11 +430,11 @@ addEventListener("scroll",()=>{
  $("inbtn").onclick=async()=>{if(!aviso)return;aviso.prompt();await aviso.userChoice;aviso=null;$("instalar").hidden=true};
  $("inox").onclick=()=>{$("instalar").hidden=true;try{sessionStorage.setItem("noinst","1")}catch(e){}};
 })();
-const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',pagos:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',historial:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',resumen:'<path d="M5 20v-8M12 20V4M19 20v-11"/>',cuenta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
+const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',pagos:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',resumen:'<path d="M5 20v-8M12 20V4M19 20v-11"/>',cuenta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-30.1";
+const VERSION="2026-12-30.2";
 async function actualizar(){
  if(!location.protocol.startsWith("http")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  try{
