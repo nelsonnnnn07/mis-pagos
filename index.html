@@ -47,7 +47,7 @@ small,.mute{color:var(--mute)}
 button,input,select{font:inherit;font-size:16px;color:var(--txt);border:1px solid var(--line);background:#222226;padding:12px 16px;border-radius:14px}
 input,select{width:100%;margin-top:6px;background:#0d0d0f}
 input[type=checkbox]{width:22px;height:22px;margin:0;flex:none;accent-color:#ff453a}label.check{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:14px}
-.mas{margin-bottom:12px}.mas summary{font-size:14px;margin-bottom:10px}.ancho{width:100%}#lista{margin-top:10px}#aviso{border:1px solid #ff453a}
+.mas{margin-bottom:12px}.mas summary{font-size:14px;margin-bottom:10px}.ancho{width:100%}#lista{margin-top:10px}#aviso{border:1px solid #ff453a}#aviso .acts{flex-wrap:nowrap;align-items:center;margin-top:8px}#aviso .acts div{flex:1;min-width:0;font-size:14px}#aviso .acts button{flex:none;padding:6px 12px;font-size:13px;border-radius:999px;white-space:nowrap}
 button{position:relative;overflow:hidden;cursor:pointer;font-weight:600;touch-action:manipulation;transition:transform .2s}button:active{transform:scale(.96)}
 .pri{background:var(--grad);border-color:transparent}
 label{display:block;margin-bottom:12px;font-size:13px;color:var(--mute)}:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -499,7 +499,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-31.2";
+const VERSION="2026-12-31.3";
 let ultimaRevision=0;
 async function actualizar(manual){
  if(!location.protocol.startsWith("http"))return;
