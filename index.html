@@ -100,6 +100,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .salida{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.salida b{display:block;margin-top:4px;font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #tdet small{display:block;margin-top:8px}
 input,select{background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.14)}input:focus,select:focus{border-color:#ff453a;box-shadow:0 0 0 3px rgba(255,69,58,.22);outline:0}
+.pago{padding:12px 16px;margin-bottom:8px}.pago summary{display:block}.pago summary::after{display:none}.pago summary b{font-size:16px}.pago summary small{display:block;margin-top:2px}.pago[open]{border-color:rgba(255,69,58,.55)}
+.pago .acts button{padding:8px 14px;font-size:14px}
+.grupo{margin:18px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.grupo.Atrasado{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -193,7 +196,7 @@ input,select{background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.14)}input:
  <div class="card">☁️ <b>Respaldo automático</b><br><small>Cada cambio se guarda solo en tu cuenta. Si no hay internet, se sube cuando vuelva la conexión y abras la app.</small></div>
  <h2>Cómo funciona</h2>
  <details class="card"><summary>Inicio</summary><p>Muestra lo que falta pagar en los próximos 30 días y lo atrasado. Si un pago está atrasado o vence en 3 días o menos, sale un recordatorio arriba. En «Plan por quincena» ves qué pagar en esta y en la siguiente. El asesor usa lo que anotas en Dinero para decirte qué pagar primero.</p></details>
- <details class="card"><summary>Pagos</summary><p>Toca «Agregar pago» y pon nombre, monto y fecha. Si es a plazos, abre «Más opciones» y pon cuántas cuotas son. Toca «Ya pagué» cuando la canceles, o «Abonar» si pagas solo una parte. En «Pagados» ves el historial y puedes deshacer el último.</p></details>
+ <details class="card"><summary>Pagos</summary><p>Toca «Agregar pago» y pon nombre, monto y fecha. Si es a plazos, abre «Más opciones» y pon cuántas cuotas son. Toca un pago para ver sus botones. Usa «Ya pagué» cuando lo canceles, o «Abonar» si pagas solo una parte. En «Pagados» ves el historial y puedes deshacer el último.</p></details>
  <details class="card"><summary>Dinero</summary><p>Anota lo que entra y lo que gastas, y revisa por día, semana, quincena o mes. La descripción es opcional. En «Metas de ahorro» apartas dinero para algo y el asesor ya no lo cuenta como disponible. Si un gasto es de todos los días, márcalo en «Más opciones» y después lo anotas con un toque.</p></details>
  <h2>Consejos para tu dinero</h2>
  <details class="card"><summary>Paga en orden</summary><p>Primero lo atrasado, luego lo que te cobra mora o te puede quitar algo, y después lo demás.</p></details>
@@ -279,7 +282,7 @@ function abonar(x,v){
  S.historial.unshift({id:"h"+Date.now(),pid:x.id,nombre:x.nombre,monto:v,fecha:hoy(),vence:x.vence,abono:true,prev:previo(x)});
  x.abonado=(x.abonado||0)+v;save();toast("Abono anotado. Te faltan "+L(resta(x)));
 }
-let abono=null;
+let abono=null,abierto=null;
 function pagar(x){
  const adelanto=!cerca(x);
  S.historial.unshift({id:"h"+Date.now(),pid:x.id,nombre:x.nombre,monto:resta(x),fecha:hoy(),vence:x.vence,adelanto,prev:previo(x)});
@@ -360,11 +363,19 @@ function render(){
  $("kD").textContent=L(S.pagos.filter(x=>x.total>0&&!fin(x)).reduce((n,x)=>n+(x.total-x.hechas)*x.monto-(x.abonado||0),0));
  salida();recordar();quincena();asesor();resumen();metas();
  const list=$("lista");list.textContent="";
+ let grupo="";
+ const grupoDe=x=>fin(x)?"Terminados":!x.vence?"Sin fecha":days(x.vence)<0?"Atrasados":days(x.vence)<=15?"Próximos 15 días":"Más adelante";
  for(const x of [...S.pagos].sort((a,b)=>fin(a)-fin(b)||(a.vence||"9999").localeCompare(b.vence||"9999"))){
-  const e=estado(x),c=fila(x.nombre,x.monto,fin(x)?"Completado":x.vence?"Próximo pago: "+nice(x.vence):"Sin fecha: toca Editar para ponerla");
-  c.append(el("br"),el("span",NOMBRE[e]||e,"tag "+e));
+  const g=grupoDe(x);
+  if(g!==grupo){grupo=g;const t=S.pagos.filter(p=>grupoDe(p)===g).reduce((n,p)=>n+resta(p),0);
+   const h=el("div",null,"row grupo"+(g==="Atrasados"?" Atrasado":""));h.append(el("span",g),el("span",g==="Terminados"?"":L(t)));list.append(h)}
+  const d=el("details",null,"card pago"),cab=el("summary"),c=el("div"),r=el("div",null,"row");
+  r.append(el("b",x.nombre),el("b",L(x.monto)));
+  cab.append(r,el("small",fin(x)?"Completado":x.vence?nice(x.vence)+(x.total>0?" · cuota "+x.hechas+" de "+x.total:""):"Toca Editar para poner la fecha",g==="Atrasados"?"Atrasado":""));
+  cab.onclick=ev=>{ev.preventDefault();abierto=abierto===x.id?null:x.id;abono=null;arm=null;render()};
+  d.open=abierto===x.id;d.append(cab,c);
   if(x.total>0){const b=el("div",null,"bar"),i=el("i");i.style.width=Math.min(100,x.hechas/x.total*100)+"%";b.append(i);
-   c.append(b,el("small","Cuota "+x.hechas+" de "+x.total+" · te faltan "+L(Math.max(0,(x.total-x.hechas)*x.monto-(x.abonado||0)))))}
+   c.append(b,el("small","Te faltan "+L(Math.max(0,(x.total-x.hechas)*x.monto-(x.abonado||0)))))}
   if(x.abonado>0&&!fin(x))c.append(el("br"),el("small","Abonaste "+L(x.abonado)+" · de esta cuota faltan "+L(resta(x))));
   const a=el("div",null,"acts");
   if(!fin(x)){
@@ -380,7 +391,7 @@ function render(){
    f.style.marginTop="12px";i.id="amonto";i.type="text";i.inputMode="decimal";i.autocomplete="off";i.required=true;i.dataset.dinero="";
    lab.append(i);f.append(lab,ok);f.onsubmit=e=>{e.preventDefault();const v=num("amonto");document.activeElement.blur();abonar(x,v)};c.append(f);
   }
-  list.append(c);
+  list.append(d);
  }
  if(!S.pagos.length)list.append(el("div","Todavía no hay pagos. Toca «+ Agregar pago».","card"));
  const ok=$("hechos");ok.textContent="";
@@ -499,7 +510,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-31.3";
+const VERSION="2026-12-31.4";
 let ultimaRevision=0;
 async function actualizar(manual){
  if(!location.protocol.startsWith("http"))return;
