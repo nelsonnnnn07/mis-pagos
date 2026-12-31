@@ -88,27 +88,21 @@ nav.oculta{transform:translateY(calc(100% + env(safe-area-inset-bottom) + 24px))
 #consejo{border-color:rgba(232,20,12,.35);background:linear-gradient(160deg,rgba(232,20,12,.12),var(--card) 55%)}#consejo p{margin:0 0 12px}
 summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}summary::-webkit-details-marker{display:none}summary::after{content:"+";color:#ff453a;font-size:20px;line-height:1}details[open] summary::after{content:"−"}details p{margin:10px 0 0;color:var(--mute)}
 #instalar{max-width:600px;margin:calc(env(safe-area-inset-top) + 12px) auto 0;width:calc(100% - 40px);border-color:rgba(232,20,12,.5)}#instalar .row{align-items:center}#inox{padding:4px 11px}#inpasos{margin:8px 0;color:var(--mute);text-align:left}#inbtn{width:100%}
-/* diseño futurista con gotas de agua */
+/* diseño futurista de cristal líquido */
 :root{--card:rgba(24,24,30,.72);--line:rgba(255,255,255,.11)}
 body{background:radial-gradient(90% 380px at 0 0,rgba(255,30,20,.32),transparent 70%) no-repeat,radial-gradient(70% 420px at 100% 45%,rgba(120,20,60,.22),transparent 70%) no-repeat,#060608}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:linear-gradient(#000,transparent 75%);mask-image:linear-gradient(#000,transparent 75%)}
-#gotas{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#gotas i{position:absolute;width:var(--d);height:calc(var(--d)*1.08);left:var(--x);top:var(--y);border-radius:48% 52% 50% 50%/46% 46% 54% 54%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.9) 0 5%,rgba(255,255,255,.18) 11%,transparent 26%),radial-gradient(circle at 62% 74%,rgba(255,110,100,.45),transparent 55%);box-shadow:inset -3px -5px 10px rgba(255,255,255,.16),inset 3px 4px 9px rgba(0,0,0,.5),0 7px 12px rgba(0,0,0,.45);animation:flota 7s ease-in-out infinite alternate}
-#gotas i:nth-child(1){--d:46px;--x:82%;--y:7%}#gotas i:nth-child(2){--d:18px;--x:70%;--y:17%;animation-delay:-2s}#gotas i:nth-child(3){--d:30px;--x:3%;--y:42%;animation-delay:-4s}#gotas i:nth-child(4){--d:14px;--x:92%;--y:56%;animation-delay:-1s}#gotas i:nth-child(5){--d:56px;--x:88%;--y:78%;animation-delay:-5s}#gotas i:nth-child(6){--d:22px;--x:12%;--y:88%;animation-delay:-3s}
-@keyframes flota{to{transform:translateY(16px)}}
 .card,.grid div{background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 40%),var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -10px 24px -18px rgba(255,80,70,.55),0 10px 26px -16px #000;border-radius:22px}
 .hero{border-radius:30px;border-color:rgba(255,120,110,.45);box-shadow:0 0 0 4px rgba(255,40,30,.07),0 22px 55px -18px rgba(255,30,20,.75),inset 0 1px 0 rgba(255,255,255,.35)}
-.hero::after{width:74px;height:80px;right:22px;top:26px;border-radius:48% 52% 50% 50%/46% 46% 54% 54%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 5%,rgba(255,255,255,.25) 12%,transparent 30%);box-shadow:inset -5px -8px 16px rgba(255,255,255,.3),inset 4px 6px 14px rgba(70,0,0,.55),0 10px 18px rgba(50,0,0,.5);pointer-events:none}
-.per+.big{position:relative;z-index:1}#resumen .hero::after{display:none}
+/* reflejo de cristal líquido */
+.hero::after{left:0;right:0;top:0;width:auto;height:46%;border-radius:0 0 50% 50%/0 0 26px 26px;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.02));pointer-events:none}
 .big{text-shadow:0 0 28px rgba(255,255,255,.28)}
-h2{display:flex;align-items:center;gap:10px}h2::before{content:"";flex:none;width:9px;height:9px;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:linear-gradient(135deg,#fff,#ff3b30 55%,#a00500);box-shadow:0 0 12px #ff3b30}
 .salida{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.salida b{display:block;margin-top:4px;font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #tdet small{display:block;margin-top:8px}
 input,select{background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.14)}input:focus,select:focus{border-color:#ff453a;box-shadow:0 0 0 3px rgba(255,69,58,.22);outline:0}
 </style>
 </head>
 <body>
-<div id="gotas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="instalar" class="card" hidden><div class="row"><b>📲 Instala la app</b><button type="button" id="inox" aria-label="Cerrar">✕</button></div><div id="inpasos"></div><button type="button" class="pri" id="inbtn" hidden>Instalar</button></div>
 <div id="login">
  <img src="icono-192.png" alt="" onerror="this.hidden=true"><h2 id="ltit">Inicia sesión</h2>
@@ -505,7 +499,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-31.1";
+const VERSION="2026-12-31.2";
 let ultimaRevision=0;
 async function actualizar(manual){
  if(!location.protocol.startsWith("http"))return;
