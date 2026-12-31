@@ -341,7 +341,7 @@ function metas(){
   a.append(btn(arm===k?"Confirmar eliminar":"Eliminar",()=>{if(arm===k){arm=null;S.metas=S.metas.filter(x=>x!==g);save()}else{arm=k;render()}}));c.append(a);
   if(meter===g.id){const f=el("form"),lab=el("label","¿Cuánto vas a guardar? (L)"),n=el("input"),ok=el("button","Sumar a la meta","pri ancho");
    f.style.marginTop="12px";n.id="smonto";n.type="text";n.inputMode="decimal";n.autocomplete="off";n.required=true;n.dataset.dinero="";lab.append(n);f.append(lab,ok);
-   f.onsubmit=e=>{e.preventDefault();g.llevo=Math.round((g.llevo+num("smonto"))*100)/100;meter=null;document.activeElement.blur();save();toast("Guardado en tu meta")};c.append(f)}
+   f.onsubmit=e=>{e.preventDefault();const v=num("smonto");(g.ap=g.ap||[]).push({fecha:hoy(),monto:v});g.llevo=Math.round((g.llevo+v)*100)/100;meter=null;document.activeElement.blur();save();toast("Guardado en tu meta")};c.append(f)}
   box.append(c);
  }
  if(!(S.metas||[]).length)box.append(el("div","Crea una meta y ve cuánto llevas juntado.","card"));
@@ -354,7 +354,7 @@ function verMeta(si,g){
 }
 $("nmeta").onclick=()=>verMeta(true);$("gno").onclick=()=>verMeta(false);
 $("meta").onsubmit=e=>{e.preventDefault();const d={nombre:$("gnom").value.trim(),meta:num("gmonto")},g=(S.metas||[]).find(x=>x.id===editMeta);
- if(g)Object.assign(g,d,{llevo:num("gllevo")});else(S.metas=S.metas||[]).push({id:"g"+Date.now(),...d,llevo:0});
+ if(g){const dif=num("gllevo")-g.llevo;if(dif)(g.ap=g.ap||[]).push({fecha:hoy(),monto:dif});Object.assign(g,d,{llevo:num("gllevo")})}else(S.metas=S.metas||[]).push({id:"g"+Date.now(),...d,llevo:0});
  document.activeElement.blur();verMeta(false);save();toast(g?"Meta actualizada":"Meta creada")};
 function recordar(){
  const box=$("aviso"),urge=S.pagos.filter(x=>!fin(x)&&x.vence&&days(x.vence)<=3).sort((a,b)=>a.vence.localeCompare(b.vence));
@@ -417,10 +417,18 @@ function rango(){
  else{let n=d.getFullYear()*24+d.getMonth()*2+(d.getDate()>15?1:0)+salto;const y=Math.floor(n/24),m=Math.floor(n%24/2),h=n%2;a=iso(new Date(y,m,h?16:1,12));b=iso(h?new Date(y,m+1,0,12):new Date(y,m,15,12))}
  return{a,b,t:t||nice(a)+" – "+nice(b)};
 }
+/* ahorro apartado entre dos fechas; lo guardado antes de llevar fechas cuenta el día en que se creó la meta */
+function ahorrado(en){
+ let t=0;
+ for(const g of S.metas||[]){const ap=g.ap||[],resto=g.llevo-ap.reduce((n,i)=>n+i.monto,0);
+  for(const i of ap)if(en(i.fecha))t+=i.monto;
+  if(resto&&en(iso(new Date(+g.id.slice(1)))))t+=resto}
+ return Math.round(t*100)/100;
+}
 function resumen(){
  const {a,b,t}=rango(),mov=S.mov||[],en=f=>f>=a&&f<=b,q=mov.filter(m=>en(m.fecha)).sort((x,y)=>y.fecha.localeCompare(x.fecha));
  const suma=l=>l.reduce((n,m)=>n+m.monto,0),ing=suma(q.filter(m=>m.tipo==="i")),gas=suma(q.filter(m=>m.tipo==="g")),pag=suma(S.historial.filter(p=>en(p.fecha)));
- $("ptit").textContent=t;$("queda").textContent=L(ing-gas-pag);$("qdet").textContent="Entró "+L(ing)+" · Gastos "+L(gas)+" · Cuotas "+L(pag);$("sigp").disabled=salto>=0;
+ $("ptit").textContent=t;const aho=ahorrado(en);$("queda").textContent=L(ing-gas-pag-aho);$("qdet").textContent="Entró "+L(ing)+" · Gastos "+L(gas)+" · Cuotas "+L(pag)+(aho?" · Ahorro "+L(aho):"");$("sigp").disabled=salto>=0;
  const box=$("movs");box.textContent="";
  for(const m of q){const c=fila(m.desc,m.monto,(m.tipo==="i"?"Ingreso":"Gasto")+" · "+nice(m.fecha));c.classList.add(m.tipo==="i"?"entra":"sale");const ac=el("div",null,"acts");ac.append(btn(arm==="q"+m.id?"Confirmar quitar":"Quitar",()=>{if(arm==="q"+m.id){arm=null;S.mov=S.mov.filter(i=>i!==m);save()}else{arm="q"+m.id;render()}}));c.append(ac);box.append(c)}
  if(!q.length)box.append(el("div","Nada anotado en este periodo.","card"));
@@ -519,7 +527,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-31.5";
+const VERSION="2026-12-31.6";
 let ultimaRevision=0;
 async function actualizar(manual){
  if(!location.protocol.startsWith("http"))return;
