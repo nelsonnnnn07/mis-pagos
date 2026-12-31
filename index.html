@@ -184,7 +184,8 @@ input,select{background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.14)}input:
  <form class="card" id="meta" hidden>
   <label>¿Para qué quieres ahorrar?<input id="gnom" required maxlength="40" placeholder="Llantas, viaje, emergencias…"></label>
   <label>¿Cuánto quieres juntar? (L)<input id="gmonto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
-  <div class="acts"><button class="pri">Crear meta</button><button type="button" id="gno">Cancelar</button></div>
+  <label id="gllevow" hidden>¿Cuánto llevas guardado? (L)<input id="gllevo" type="text" data-dinero inputmode="decimal" autocomplete="off"></label>
+  <div class="acts"><button class="pri" id="gok">Crear meta</button><button type="button" id="gno">Cancelar</button></div>
  </form>
  <h2>Movimientos</h2><div id="movs"></div>
  <h2>En qué se va mi dinero</h2><div class="card" id="graf"></div>
@@ -336,6 +337,7 @@ function metas(){
   const b=el("div",null,"bar"),i=el("i");i.style.width=Math.min(100,g.llevo/g.meta*100)+"%";b.append(i);c.append(b);
   const a=el("div",null,"acts"),k="g"+g.id;
   a.append(btn("Guardar dinero",()=>{meter=meter===g.id?null:g.id;render();if(meter)$("smonto").focus()},"pri"));
+  a.append(btn("Editar",()=>{meter=null;render();verMeta(true,g);$("meta").scrollIntoView({behavior:"smooth",block:"center"})}));
   a.append(btn(arm===k?"Confirmar eliminar":"Eliminar",()=>{if(arm===k){arm=null;S.metas=S.metas.filter(x=>x!==g);save()}else{arm=k;render()}}));c.append(a);
   if(meter===g.id){const f=el("form"),lab=el("label","¿Cuánto vas a guardar? (L)"),n=el("input"),ok=el("button","Sumar a la meta","pri ancho");
    f.style.marginTop="12px";n.id="smonto";n.type="text";n.inputMode="decimal";n.autocomplete="off";n.required=true;n.dataset.dinero="";lab.append(n);f.append(lab,ok);
@@ -344,9 +346,16 @@ function metas(){
  }
  if(!(S.metas||[]).length)box.append(el("div","Crea una meta y ve cuánto llevas juntado.","card"));
 }
-const verMeta=si=>{$("meta").hidden=!si;$("nmeta").hidden=si;if(!si)$("meta").reset()};
+let editMeta=null;
+function verMeta(si,g){
+ editMeta=si&&g?g.id:null;$("meta").reset();$("meta").hidden=!si;$("nmeta").hidden=si;
+ $("gllevow").hidden=!editMeta;$("gok").textContent=editMeta?"Guardar cambios":"Crear meta";
+ if(editMeta){$("gnom").value=g.nombre;$("gmonto").value=miles(g.meta);$("gllevo").value=miles(g.llevo)}
+}
 $("nmeta").onclick=()=>verMeta(true);$("gno").onclick=()=>verMeta(false);
-$("meta").onsubmit=e=>{e.preventDefault();(S.metas=S.metas||[]).push({id:"g"+Date.now(),nombre:$("gnom").value.trim(),meta:num("gmonto"),llevo:0});document.activeElement.blur();verMeta(false);save();toast("Meta creada")};
+$("meta").onsubmit=e=>{e.preventDefault();const d={nombre:$("gnom").value.trim(),meta:num("gmonto")},g=(S.metas||[]).find(x=>x.id===editMeta);
+ if(g)Object.assign(g,d,{llevo:num("gllevo")});else(S.metas=S.metas||[]).push({id:"g"+Date.now(),...d,llevo:0});
+ document.activeElement.blur();verMeta(false);save();toast(g?"Meta actualizada":"Meta creada")};
 function recordar(){
  const box=$("aviso"),urge=S.pagos.filter(x=>!fin(x)&&x.vence&&days(x.vence)<=3).sort((a,b)=>a.vence.localeCompare(b.vence));
  box.textContent="";box.hidden=!urge.length;if(!urge.length)return;
@@ -510,7 +519,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-31.4";
+const VERSION="2026-12-31.5";
 let ultimaRevision=0;
 async function actualizar(manual){
  if(!location.protocol.startsWith("http"))return;
