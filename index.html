@@ -113,6 +113,7 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
  <div class="card" id="aviso" hidden></div>
  <div class="hero"><small>Falta por pagar en los próximos 30 días</small><div class="big" id="falta"></div><div class="bar"><i id="avance"></i></div><small id="avtxt"></small></div>
  <div class="grid"><div><small>Atrasado</small><b id="kA" class="Atrasado"></b></div><div><small>Pagado este mes</small><b id="kP" class="Aldia"></b></div><div><small>Deuda a plazos</small><b id="kD"></b></div></div>
+ <h2>Plan por quincena</h2><div id="plan"></div>
  <h2>Tu asesor</h2><div class="card" id="consejo"></div>
 </section>
 <section id="pagos" hidden>
@@ -155,6 +156,14 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
  </form>
  <h2 id="fijt">Gastos de cada día</h2>
  <div id="fijos"></div>
+ <h2>Metas de ahorro</h2>
+ <div id="metas"></div>
+ <button type="button" class="ancho" id="nmeta">+ Nueva meta</button>
+ <form class="card" id="meta" hidden>
+  <label>¿Para qué quieres ahorrar?<input id="gnom" required maxlength="40" placeholder="Llantas, viaje, emergencias…"></label>
+  <label>¿Cuánto quieres juntar? (L)<input id="gmonto" type="text" data-dinero inputmode="decimal" autocomplete="off" required></label>
+  <div class="acts"><button class="pri">Crear meta</button><button type="button" id="gno">Cancelar</button></div>
+ </form>
  <h2>Movimientos</h2><div id="movs"></div>
  <h2>En qué se va mi dinero</h2><div class="card" id="graf"></div>
  <h2>Cuándo termino de pagar</h2><div id="fines"></div>
@@ -164,9 +173,9 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
  <div class="card"><b id="pnom"></b><br><small id="pdat"></small><br><small id="sync"></small><div class="acts"><button type="button" id="salir">Cerrar sesión</button></div></div>
  <div class="card">☁️ <b>Respaldo automático</b><br><small>Cada cambio se guarda solo en tu cuenta. Si no hay internet, se sube cuando vuelva la conexión y abras la app.</small></div>
  <h2>Cómo funciona</h2>
- <details class="card"><summary>Inicio</summary><p>Muestra lo que falta pagar en los próximos 30 días y lo atrasado. Si un pago está atrasado o vence en 3 días o menos, sale un recordatorio arriba. El asesor usa lo que anotas en Dinero para decirte qué pagar primero.</p></details>
+ <details class="card"><summary>Inicio</summary><p>Muestra lo que falta pagar en los próximos 30 días y lo atrasado. Si un pago está atrasado o vence en 3 días o menos, sale un recordatorio arriba. En «Plan por quincena» ves qué pagar en esta y en la siguiente. El asesor usa lo que anotas en Dinero para decirte qué pagar primero.</p></details>
  <details class="card"><summary>Pagos</summary><p>Toca «Agregar pago» y pon nombre, monto y fecha. Si es a plazos, abre «Más opciones» y pon cuántas cuotas son. Toca «Ya pagué» cuando la canceles, o «Abonar» si pagas solo una parte. En «Pagados» ves el historial y puedes deshacer el último.</p></details>
- <details class="card"><summary>Dinero</summary><p>Anota lo que entra y lo que gastas, y revisa por día, semana, quincena o mes. La descripción es opcional. Si un gasto es de todos los días, márcalo en «Más opciones» y después lo anotas con un toque.</p></details>
+ <details class="card"><summary>Dinero</summary><p>Anota lo que entra y lo que gastas, y revisa por día, semana, quincena o mes. La descripción es opcional. En «Metas de ahorro» apartas dinero para algo y el asesor ya no lo cuenta como disponible. Si un gasto es de todos los días, márcalo en «Más opciones» y después lo anotas con un toque.</p></details>
  <h2>Consejos para tu dinero</h2>
  <details class="card"><summary>Paga en orden</summary><p>Primero lo atrasado, luego lo que te cobra mora o te puede quitar algo, y después lo demás.</p></details>
  <details class="card"><summary>Aparta antes de gastar</summary><p>Cuando recibas dinero, separa de una vez las cuotas. Lo que sobre es lo que puedes gastar.</p></details>
@@ -197,7 +206,7 @@ document.addEventListener("beforeinput",e=>{if(e.target.matches("[data-dinero]")
 document.addEventListener("input",e=>{const i=e.target;if(!i.matches("[data-dinero]"))return;
  const antes=i.value.slice(0,i.selectionStart).replace(/[^\d.]/g,"").length;i.value=miles(i.value);
  let p=0,n=0;while(p<i.value.length&&n<antes){if(i.value[p]!==",")n++;p++}i.setSelectionRange(p,p);
- i.setCustomValidity(["monto","mmonto","amonto"].includes(i.id)&&!(num(i.id)>0)?"Escribe un monto mayor que cero.":"");
+ i.setCustomValidity(["monto","mmonto","amonto","gmonto","smonto"].includes(i.id)&&!(num(i.id)>0)?"Escribe un monto mayor que cero.":"");
 });
 const L=n=>"L "+Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -271,9 +280,9 @@ function asesor(){
  const mov=S.mov||[];
  if(!mov.some(m=>m.tipo==="i")){box.append(el("div","Anota en Dinero lo que te entró y te digo qué pagar primero."));return}
  const desde=mov.reduce((a,m)=>m.fecha<a?m.fecha:a,hoy());
- let libre=mov.reduce((n,m)=>n+(m.tipo==="i"?m.monto:-m.monto),0)-S.historial.filter(h=>h.fecha>=desde).reduce((n,h)=>n+h.monto,0);
+ let libre=mov.reduce((n,m)=>n+(m.tipo==="i"?m.monto:-m.monto),0)-S.historial.filter(h=>h.fecha>=desde).reduce((n,h)=>n+h.monto,0)-(S.metas||[]).reduce((n,g)=>n+g.llevo,0);
  box.append(el("p","Tienes disponible: "+L(libre)));
- if(libre<0){box.append(el("div","Has gastado más de lo que anotaste que entró. Frena gastos no urgentes."));return}
+ if(libre<0){box.append(el("div","Has gastado o ahorrado más de lo que anotaste que entró. Frena gastos no urgentes."));return}
  const orden=cuotas(15).sort((a,b)=>(b.f&&days(b.f)<0)-(a.f&&days(a.f)<0)||a.x.prio-b.x.prio||(a.f||"9999").localeCompare(b.f||"9999"));
  const si=[],no=[];for(const c of orden){if(c.m<=libre){si.push(c);libre-=c.m}else no.push(c)}
  const grupo=(t,a)=>{if(!a.length)return;box.append(el("b",t));const u=el("ul");for(const c of a)u.append(el("li",c.x.nombre+": "+L(c.m)+(c.f?" ("+nice(c.f)+")":"")));box.append(u)};
@@ -281,6 +290,34 @@ function asesor(){
  box.append(el("div",no.length?"Te faltan "+L(no.reduce((n,c)=>n+c.m,0)-libre)+". Pide prórroga o haz un abono antes de la fecha.":"Te quedan "+L(libre)+" libres."+(libre>0?" Guarda al menos "+L(Math.floor(libre*.2))+" para imprevistos.":"")));
 }
 /* recordatorio: atrasados y los que vencen en 3 días o menos */
+function quincena(){
+ const d=date(hoy()),y=d.getFullYear(),m=d.getMonth(),primera=d.getDate()<=15;
+ const fin1=iso(primera?new Date(y,m,15,12):new Date(y,m+1,0,12)),fin2=iso(primera?new Date(y,m+1,0,12):new Date(y,m+1,15,12));
+ const todas=cuotas(days(fin2)).filter(c=>c.f),box=$("plan");box.textContent="";
+ const grupo=(t,hasta,l)=>{const c=fila(t,l.reduce((n,i)=>n+i.m,0),"Hasta el "+nice(hasta));
+  for(const i of l){const r=el("div",null,"row");r.append(el("span",i.x.nombre+(days(i.f)<0?" (atrasado)":"")),el("span",L(i.m)));c.append(r)}
+  if(!l.length)c.append(el("div","Nada que pagar."));box.append(c)};
+ grupo("Esta quincena",fin1,todas.filter(i=>i.f<=fin1));grupo("La siguiente",fin2,todas.filter(i=>i.f>fin1));
+}
+let meter=null;
+function metas(){
+ const box=$("metas");box.textContent="";
+ for(const g of S.metas||[]){
+  const c=fila(g.nombre,g.meta,g.llevo>=g.meta?"¡Meta cumplida! ✓":"Llevas "+L(g.llevo)+" · faltan "+L(g.meta-g.llevo));
+  const b=el("div",null,"bar"),i=el("i");i.style.width=Math.min(100,g.llevo/g.meta*100)+"%";b.append(i);c.append(b);
+  const a=el("div",null,"acts"),k="g"+g.id;
+  a.append(btn("Guardar dinero",()=>{meter=meter===g.id?null:g.id;render();if(meter)$("smonto").focus()},"pri"));
+  a.append(btn(arm===k?"Confirmar eliminar":"Eliminar",()=>{if(arm===k){arm=null;S.metas=S.metas.filter(x=>x!==g);save()}else{arm=k;render()}}));c.append(a);
+  if(meter===g.id){const f=el("form"),lab=el("label","¿Cuánto vas a guardar? (L)"),n=el("input"),ok=el("button","Sumar a la meta","pri ancho");
+   f.style.marginTop="12px";n.id="smonto";n.type="text";n.inputMode="decimal";n.autocomplete="off";n.required=true;n.dataset.dinero="";lab.append(n);f.append(lab,ok);
+   f.onsubmit=e=>{e.preventDefault();g.llevo=Math.round((g.llevo+num("smonto"))*100)/100;meter=null;document.activeElement.blur();save();toast("Guardado en tu meta")};c.append(f)}
+  box.append(c);
+ }
+ if(!(S.metas||[]).length)box.append(el("div","Crea una meta y ve cuánto llevas juntado.","card"));
+}
+const verMeta=si=>{$("meta").hidden=!si;$("nmeta").hidden=si;if(!si)$("meta").reset()};
+$("nmeta").onclick=()=>verMeta(true);$("gno").onclick=()=>verMeta(false);
+$("meta").onsubmit=e=>{e.preventDefault();(S.metas=S.metas||[]).push({id:"g"+Date.now(),nombre:$("gnom").value.trim(),meta:num("gmonto"),llevo:0});document.activeElement.blur();verMeta(false);save();toast("Meta creada")};
 function recordar(){
  const box=$("aviso"),urge=S.pagos.filter(x=>!fin(x)&&x.vence&&days(x.vence)<=3).sort((a,b)=>a.vence.localeCompare(b.vence));
  box.textContent="";box.hidden=!urge.length;if(!urge.length)return;
@@ -295,7 +332,7 @@ function render(){
  const pct=mes+falta?Math.round(mes/(mes+falta)*100):0;$("avance").style.width=pct+"%";$("avtxt").textContent="Llevas "+pct+"% cubierto";
  $("kA").textContent=L(cuotas(-1).filter(c=>c.f).reduce((n,c)=>n+c.m,0));$("kP").textContent=L(mes);
  $("kD").textContent=L(S.pagos.filter(x=>x.total>0&&!fin(x)).reduce((n,x)=>n+(x.total-x.hechas)*x.monto-(x.abonado||0),0));
- recordar();asesor();resumen();
+ recordar();quincena();asesor();resumen();metas();
  const list=$("lista");list.textContent="";
  for(const x of [...S.pagos].sort((a,b)=>fin(a)-fin(b)||(a.vence||"9999").localeCompare(b.vence||"9999"))){
   const e=estado(x),c=fila(x.nombre,x.monto,fin(x)?"Completado":x.vence?"Próximo pago: "+nice(x.vence):"Sin fecha: toca Editar para ponerla");
@@ -354,8 +391,9 @@ function resumen(){
  const act=S.pagos.filter(x=>!fin(x)).map(x=>({x,v:x.freq==="quin"?x.monto*2:x.freq==="una"?0:x.monto})).filter(a=>a.v).sort((a,b)=>b.v-a.v),total=act.reduce((n,a)=>n+a.v,0);
  if(!total)g.textContent="Agrega pagos para ver la gráfica.";
  else{g.append(el("b","Al mes: "+L(total)));for(const a of act){const r=el("div",null,"row");r.append(el("span",a.x.nombre),el("span",L(a.v)));const bar=el("div",null,"bar"),i=el("i");i.style.width=a.v/act[0].v*100+"%";bar.append(i);g.append(r,bar)}}
- const f=$("fines");f.textContent="";
- for(const x of S.pagos.filter(x=>x.total>0&&!fin(x)&&x.vence)){let d=x.vence;for(let k=1;k<Math.min(x.total-x.hechas,600);k++)d=sig(d,x.freq,x.dia);f.append(fila(x.nombre,(x.total-x.hechas)*x.monto,"Faltan "+(x.total-x.hechas)+" pagos · terminas el "+nice(d)))}
+ const f=$("fines");f.textContent="";let deuda=0,libreEl="";
+ for(const x of S.pagos.filter(x=>x.total>0&&!fin(x)&&x.vence)){let d=x.vence;for(let k=1;k<Math.min(x.total-x.hechas,600);k++)d=sig(d,x.freq,x.dia);const debe=(x.total-x.hechas)*x.monto-(x.abonado||0);deuda+=debe;if(d>libreEl)libreEl=d;f.append(fila(x.nombre,debe,"Faltan "+(x.total-x.hechas)+" pagos · terminas el "+nice(d)))}
+ if(deuda)f.prepend(fila("Deuda total a plazos",deuda,"Quedas libre en "+date(libreEl).toLocaleDateString("es-HN",{month:"long",year:"numeric"})));
  if(!f.children.length)f.append(el("div","Aquí salen tus deudas a plazos con fecha.","card"));
 }
 let tipo="g";
@@ -435,7 +473,7 @@ const ICONOS={inicio:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0
 document.querySelectorAll("nav button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true">'+Object.values(ICONOS)[i]+'</svg>'));
 $("fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"});
 /* Actualización automática: cambia VERSION en cada publicación */
-const VERSION="2026-12-30.3";
+const VERSION="2026-12-30.4";
 let ultimaRevision=0;
 async function actualizar(manual){
  if(!location.protocol.startsWith("http"))return;
